@@ -116,6 +116,14 @@ Only mount `WebView` when you need it. Updating `data` preserves the page and it
 
 For a running site, use `<WebView title="Preview" url="http://localhost:3000" height={320} />`. On a phone this uses the connected computer’s preview tunnel. Desktop uses an embedded frame when the URL is reachable. Sites can block framing. Use `Browser` to open a separate browser for those sites. URL pages receive no plugin messages or data.
 
+### Review manga pages
+
+Paste the full [漫画 plugin](./workspace-plugins/manga.tsx) into **Workspace plugins** on desktop or **Install plugin** in the globe menu on mobile. Choose **Install or update**, open **漫画**, review the source and choose **Run trusted code**. Try **赤入れ** on the sample by dragging a box around a detail and adding a note. Choose **見本 → 新規** to replace the sample with your own pages.
+
+Use **比較** to choose a version without changing the original files. **AI指示** prepares a revision request with the selected version’s unresolved notes and their positions. **読者** prepares a first-read request listing only the pages up to the one you choose, without your story notes. Copy the request into a chat and attach any pages the agent cannot access.
+
+Page order, filenames, notes and version choices are shared across the project. Local images stay on your device. After reopening the plugin or switching devices, choose **画像を再読込** and select the same files. For images that load on every device, use a stable HTTPS URL for each version. Everyone with access to project settings can see these URLs.
+
 ### Trim a video
 
 Choose **Try Clip Studio**, install it and open **Clip Studio**. Place `video.mp4` in the current thread's working directory, or enter a relative path to an MP4, MOV or M4V file. Set IN and OUT in seconds, pressing Return or **Apply** after editing each field. Use the step buttons for tenths of a second. **Copy edit** copies the path and timing as JSON.
