@@ -1,7 +1,7 @@
 // @t3 sidebar focus Focus
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { File, Browser, Field, type WorkspaceProps } from "@t3/plugin";
+import { Button, File, Browser, Field, WebView, type WorkspaceProps } from "@t3/plugin";
 
 function useDisclosure() {
   const [open, setOpen] = useState(false);
@@ -11,7 +11,9 @@ function useDisclosure() {
 export default function Focus({ state, setState, platform }: WorkspaceProps<{ port: number }>) {
   const { open, toggle } = useDisclosure();
   const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
   const port = state.port ?? 3000;
+  const url = "http://localhost:" + port;
   return (
     <View style={{ gap: 10 }}>
       <View style={{ backgroundColor: "#16283A", borderRadius: 16, padding: 12, gap: 12 }}>
@@ -24,12 +26,17 @@ export default function Focus({ state, setState, platform }: WorkspaceProps<{ po
           }}
         >
           <File path="README.md" label="Readme" />
-          <Browser url={"http://localhost:" + port} label={"Preview " + port} />
+          <Browser url={url} label={"Preview " + port} />
+          <Button
+            label={preview ? "Hide preview" : "Show inline"}
+            onPress={() => setPreview(!preview)}
+          />
         </View>
         <Pressable accessibilityRole="button" onPress={toggle} style={{ paddingVertical: 8 }}>
           <Text style={{ color: "#DEEDFF" }}>{open ? "Hide options" : "Options"}</Text>
         </Pressable>
       </View>
+      {preview && <WebView title="Local preview" url={url} height={240} />}
       {open && (
         <Field
           label="Port"

@@ -30,6 +30,50 @@ export type PluginButton = {
 export type PluginLink = { path: string; label?: string };
 export type PluginBrowser = { url: string; label?: string };
 export type PluginCopy = { value: string; label: string };
+export type PluginPage = {
+  title: string;
+  height?: number;
+} & ({ url: string } | { html: string; data?: unknown; onMessage?: (value: unknown) => void });
+
+// Only inline documents get a data channel. Navigation to a URL must never
+// hand the next page a live connection to the plugin.
+export function pluginDocument(html: string) {
+  return (
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;font:14px system-ui;color-scheme:light dark}</style>
+<script>
+(() => {
+  const native = window.ReactNativeWebView;
+  const channel = native ? null : new MessageChannel();
+  let receive;
+  window.t3 = {
+    onData(fn) { receive = fn },
+    send(value) {
+      const json = JSON.stringify(value);
+      if (native) native.postMessage(json);
+      else channel.port1.postMessage(json);
+    },
+    receive(json) { receive?.(JSON.parse(json)) }
+  };
+  if (channel) {
+    channel.port1.onmessage = e => window.t3.receive(e.data);
+    addEventListener("DOMContentLoaded", () => parent.postMessage("t3-webview", "*", [channel.port2]), {once:true});
+  }
+})();
+</script>` + html
+  );
+}
+
+export function receivePluginMessage(json: unknown, send: ((value: unknown) => void) | undefined) {
+  if (!send || typeof json !== "string") return;
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return;
+  }
+  send(value);
+}
 
 export const validPluginItem = Schema.is(WorkspaceItem);
 export const validPluginClip = Schema.is(WorkspaceClip);

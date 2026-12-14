@@ -120,12 +120,13 @@ export function workspaceInstallation(
 }
 
 export const studioExample = `// @t3 panel clip-studio Clip Studio
-// @npm pretty-ms@9.2.0
+// @npm pretty-ms@9.2.0 @radix-ui/react-slider@1.3.6
 import { useState } from "react";
 import { View, Text, useColorScheme } from "react-native";
 import prettyMs from "pretty-ms";
-import { Button, Field, Video, Copy } from "@t3/plugin";
-import type { WorkspaceProps } from "@t3/plugin";
+import { Button, Field, Video, Copy, WebView } from "@t3/plugin";
+import type { WorkspaceProps, WebProps } from "@t3/plugin";
+import timeline from "@t3/web";
 
 type Cut = { path: string; start: number; end: number };
 type Edge = "start" | "end";
@@ -133,6 +134,7 @@ type Edge = "start" | "end";
 export default function Studio({ state, setState, platform }: WorkspaceProps<Cut>) {
   const { path = "video.mp4", start = 0, end = 5 } = state;
   const [error, setError] = useState("");
+  const [showRange, setShowRange] = useState(false);
   const color = useColorScheme() === "dark" ? "#eee" : "#232323";
   const row = { flexDirection: "row", gap: 8, flexWrap: "wrap" } as const;
   function marker(edge: Edge, time: number) {
@@ -156,6 +158,17 @@ export default function Studio({ state, setState, platform }: WorkspaceProps<Cut
   return <View style={{ gap: 12 }}>
     <Field label="Source video" value={path} onSubmit={value => setState({ path: value.trim() })}/>
     <Video path={path} start={start} end={end}/>
+    <Button label={showRange ? "Hide timeline" : "Show timeline"} onPress={()=>setShowRange(open=>!open)}/>
+    {showRange && <WebView title="Trim range" height={100} html={timeline} data={{start,end}}
+      onMessage={value=>{
+        if (!Array.isArray(value) || value.length !== 2) return;
+        const [a,b] = value;
+        if (Number.isFinite(a) && Number.isFinite(b) && a>=0 && b>a && b<=43200) {
+          setError("");
+          void setState({start:a,end:b});
+        }
+      }}/>}
+
     <View style={platform === "mobile" ? {gap: 12} : row}>
       {marker("start", start)}
       {marker("end", end)}
@@ -170,4 +183,29 @@ export default function Studio({ state, setState, platform }: WorkspaceProps<Cut
       <Copy label="Copy edit" value={JSON.stringify({path,start,end})}/>
     </View>
   </View>;
+}
+
+// @web
+import * as Slider from "@radix-ui/react-slider";
+
+export function Web({data: {start, end}, send}: WebProps<Pick<Cut, "start"|"end">>) {
+  const max = Math.min(43200, Math.max(10, Math.ceil(end/10)*10));
+  const grip = {display:"block", width:16, height:36, borderRadius:6, background:"#fff", boxShadow:"0 1px 5px #0006"};
+  return <div style={{padding:"12px 18px", background:"#112837", color:"#d5eee9", borderRadius:14, fontVariantNumeric:"tabular-nums"}}>
+    <div style={{display:"flex", justifyContent:"space-between"}}>
+      <strong>{start.toFixed(1)} s – {end.toFixed(1)} s</strong>
+      <span style={{color:"#62e4bc"}}>{(end-start).toFixed(1)} s selected</span>
+    </div>
+    <Slider.Root key={start+":"+end} defaultValue={[start,end]} min={0} max={max} step={0.1} minStepsBetweenThumbs={1}
+      onValueCommit={send} style={{position:"relative",display:"flex",alignItems:"center",height:44,touchAction:"none",userSelect:"none"}}>
+      <Slider.Track style={{background:"#355160",height:20,flex:1,position:"relative",borderRadius:4}}>
+        <Slider.Range style={{position:"absolute",background:"#38cda5",height:"100%",borderRadius:4}}/>
+      </Slider.Track>
+      <Slider.Thumb aria-label="Trim start" style={grip}/>
+      <Slider.Thumb aria-label="Trim end" style={grip}/>
+    </Slider.Root>
+    <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#aac0c8"}}>
+      <span>0 s</span><span>{max/2} s</span><span>{max} s</span>
+    </div>
+  </div>;
 }`;

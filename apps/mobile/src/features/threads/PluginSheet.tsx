@@ -10,6 +10,9 @@ import {
   type PluginLink,
   type PluginBrowser,
   type PluginCopy,
+  type PluginPage,
+  pluginDocument,
+  receivePluginMessage,
   type PluginFactory,
 } from "@t3tools/client-runtime/workspace-plugin-react";
 import Native from "react-native";
@@ -27,7 +30,8 @@ import {
 } from "@t3tools/contracts";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useGT } from "gt-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { WebView } from "react-native-webview";
 import { View } from "react-native";
 
 import { AppText, AppTextInput } from "../../components/ui/AppText";
@@ -38,9 +42,12 @@ import { SheetScrollView } from "../../components/ui/SheetScrollView";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { uuidv4 } from "../../lib/uuid";
 import { useAssetUrl } from "../../state/assets";
+import { useEnvironmentPreviewTunnelOff } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { localPreviewUrlForDevice, loopbackUrlForDevice } from "../browser/browserTabs";
+import { TunnelWebView } from "../browser/TunnelWebView";
 import { useOpenLocalPreview } from "../browser/useOpenLocalPreview";
 import { fileRoutePathSegments } from "../files/filePath";
 
@@ -236,6 +243,68 @@ function Browser({ url, label }: PluginBrowser) {
     />
   );
 }
+
+function PluginWebView(props: PluginPage) {
+  if ("html" in props) return <InlineDocument key={props.html} {...props} />;
+  return <PluginPageView key={props.url} {...props} />;
+}
+
+function PluginPageView({ url, title, height }: Extract<PluginPage, { url: string }>) {
+  const {
+    threadRef: { environmentId },
+  } = usePluginHost();
+  const canBrowse = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
+  const tunnelOff = useEnvironmentPreviewTunnelOff(environmentId);
+  const [failed, setFailed] = useState(false);
+  if (!canBrowse || !validPluginItem({ type: "browser", url })) return null;
+  const target = localPreviewUrlForDevice(url);
+  if (!target || failed || (tunnelOff && loopbackUrlForDevice(url)))
+    return <Browser label={title} url={url} />;
+  return (
+    <TunnelWebView
+      accessibilityLabel={title}
+      style={{ height: height ?? 320 }}
+      environmentId={environmentId}
+      url={target}
+      onLoadError={() => setFailed(true)}
+    />
+  );
+}
+
+function InlineDocument({
+  title,
+  html,
+  height,
+  data,
+  onMessage,
+}: Extract<PluginPage, { html: string }>) {
+  const ref = useRef<WebView<object>>(null);
+  const [ready, setReady] = useState(false);
+  const source = useMemo(() => ({ html: pluginDocument(html) }), [html]);
+  const json = JSON.stringify(data ?? null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Preserve the editor's selection and undo history across plugin updates.
+  useEffect(() => {
+    if (ready)
+      ref.current?.injectJavaScript("window.t3.receive(" + JSON.stringify(json) + ");true;");
+  }, [ready, json]);
+  return (
+    <View style={{ height: height ?? 320 }}>
+      <WebView<object>
+        ref={ref}
+        accessibilityLabel={title}
+        source={source}
+        incognito
+        originWhitelist={["*"]}
+        nestedScrollEnabled
+        setSupportMultipleWindows={false}
+        onShouldStartLoadWithRequest={({ url }) => url === "about:blank"}
+        onLoad={() => setReady(true)}
+        onMessage={(event) => receivePluginMessage(event.nativeEvent.data, onMessage)}
+      />
+    </View>
+  );
+}
+
 function Field({ label, value, onSubmit }: PluginField) {
   return (
     <View className="gap-1">
@@ -270,7 +339,7 @@ function load(code: string) {
   const factory = new Function("require", "module", "exports", code) as PluginFactory;
   return loadPlugin(factory, {
     "react-native": Native,
-    "@t3/plugin": { Button: Action, Field, File, Browser, Copy, Video },
+    "@t3/plugin": { Button: Action, Field, File, Browser, WebView: PluginWebView, Copy, Video },
   });
 }
 export function PluginSheet({

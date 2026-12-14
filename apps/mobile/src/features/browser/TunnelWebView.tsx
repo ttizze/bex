@@ -71,7 +71,7 @@ export function TunnelWebView({
   readonly environmentId: EnvironmentId;
   readonly url: string;
   readonly ref?: Ref<TunnelWebViewRef>;
-  readonly onNavigationChange: (navigation: TunnelNavigation) => void;
+  readonly onNavigationChange?: (navigation: TunnelNavigation) => void;
   /**
    * `url` is the address that failed, or empty when the platform does not report it.
    * `unsupported` means this device's webview cannot route localhost at all.
@@ -111,7 +111,7 @@ export function TunnelWebView({
             PreviewTunnel.resolveAccess(nativeEvent.requestId, tunnelUrl);
           });
         }}
-        onNavigationChange={({ nativeEvent }) => onNavigationChange(nativeEvent)}
+        onNavigationChange={({ nativeEvent }) => onNavigationChange?.(nativeEvent)}
         onPageScroll={({ nativeEvent }) => {
           const down = nativeEvent.y > 0 && nativeEvent.y > scrollY.current;
           scrollY.current = nativeEvent.y;

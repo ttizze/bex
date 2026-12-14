@@ -25,6 +25,10 @@ it.layer(NodeServices.layer)("workspace plugin builds", (it) => {
         "// @npm lib@file:../local\nexport default ()=>null",
         "// @npm lib@latest\nexport default ()=>null",
         "// @npm react@19.3.0\nexport default ()=>null",
+        "// @npm @t3/web@1.0.0\nexport default ()=>null",
+        'import page from "@t3/web";export default ()=>page',
+        "export default ()=>null\n// @web\n",
+        "export default ()=>null\n// @web\nexport function Web(){}\n// @web\nexport const X=0",
         "export default function App(){return <View>",
       ]) {
         const result = yield* compileWorkspacePlugin({ source, platform: "mobile" });

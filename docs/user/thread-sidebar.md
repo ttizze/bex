@@ -76,9 +76,45 @@ export default function Timer() {
 ```
 
 - Use normal React components, hooks and local state. The default component receives `platform`, `projectId`, `threadId`, `state` and `setState`. Call `setState({ port: 3000 })` to merge JSON values into shared project state. Use local state for frequent updates such as pointer movement.
-- Import `react-native` for shared controls and styles. Desktop renders them with React Native for Web. You can use regular HTML, CSS and React DOM on desktop and native controls on mobile. A DOM-only package needs a separate mobile implementation.
-- Import `File`, `Browser`, `Video`, `Copy`, `Button` and `Field` from `@t3/plugin` to reuse T3 actions. See [editor types](./workspace-plugins/t3.d.ts) and the [example project](./workspace-plugins/tsconfig.json).
-- List npm packages with exact versions on `// @npm` lines below the header. The host needs npm on its PATH. It installs packages in a temporary folder with lifecycle scripts disabled. Dependencies are resolved at run time, so transitive versions can change. The project’s package files stay untouched. React and the renderers come from the app. Use libraries that work in the target JavaScript runtime. Node built-ins and new native modules are unavailable.
+- Import `react-native` for shared controls and styles. Desktop renders them with React Native for Web. You can use regular HTML, CSS and React DOM on desktop and native controls on mobile. For a browser-only library on mobile, put just that part in a `WebView` as shown below.
+- Import `File`, `Browser`, `WebView`, `Video`, `Copy`, `Button` and `Field` from `@t3/plugin` to reuse T3 actions. See [editor types](./workspace-plugins/t3.d.ts) and the [example project](./workspace-plugins/tsconfig.json).
+- List npm packages with exact versions on `// @npm` lines below the header. The host needs npm on its PATH. It installs packages in a temporary folder with lifecycle scripts disabled. Dependencies are resolved at run time, so transitive versions can change. The project’s package files stay untouched. The outer plugin uses the app’s React. Embedded React pages include their own React DOM runtime. Use libraries that work in the target JavaScript runtime. Node built-ins and new native modules are unavailable.
+
+### Embed a web component
+
+Choose **Try Clip Studio**, then **Show timeline** to try a Radix UI range slider alongside the native video player. **Hide timeline** releases the embedded view. If you installed an earlier version, choose **Try Clip Studio** and **Install or update** again to keep your saved edit.
+
+To use a browser library in your own plugin, place a line containing only `// @web` before the browser code. This separates two modules in one file. List all npm dependencies at the top, and put browser-only imports below the separator. Export a React component named `Web` there. The outer plugin imports the resulting HTML from `@t3/web`.
+
+```tsx
+// @t3 panel count Counter
+import { WebView } from "@t3/plugin";
+import page from "@t3/web";
+import type { WebProps, WorkspaceProps } from "@t3/plugin";
+
+export default function Counter({ state, setState }: WorkspaceProps<{ count: number }>) {
+  return (
+    <WebView
+      title="Counter"
+      html={page}
+      height={80}
+      data={state.count ?? 0}
+      onMessage={(value) => {
+        if (typeof value === "number") void setState({ count: value });
+      }}
+    />
+  );
+}
+
+// @web
+export function Web({ data, send }: WebProps<number>) {
+  return <button onClick={() => send(data + 1)}>Count {data}</button>;
+}
+```
+
+Only mount `WebView` when you need it. Updating `data` preserves the page and its local React state. Changing `html` or unmounting starts a fresh page next time. Pass JSON values, check messages before acting on them and keep rapid interactions in the page. For handwritten HTML, use `window.t3.onData(callback)` and `window.t3.send(value)`. Only embed trusted HTML.
+
+For a running site, use `<WebView title="Preview" url="http://localhost:3000" height={320} />`. On a phone this uses the connected computer’s preview tunnel. Desktop uses an embedded frame when the URL is reachable. Sites can block framing. Use `Browser` to open a separate browser for those sites. URL pages receive no plugin messages or data.
 
 ### Trim a video
 

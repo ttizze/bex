@@ -66,6 +66,16 @@ test(
       await expect(button("Docs")).toBeHidden();
       await button("Remove Dev").tap();
       await expect(screen.getByRole("switch", "Dev")).toBeHidden();
+      await manifest.fill(`// @t3 sidebar preview Inline preview
+import { WebView } from "@t3/plugin";
+export default function Preview() {
+  return <WebView title="Project page" url="http://localhost:${address.port}/preview" height={260} />;
+}`);
+      await button("Install or update").tap();
+      await button("Run trusted code").tap();
+      const frame = browser.frameLocator('iframe[title="Project page"]');
+      await expect(frame.getByText("Served by the paired host.")).toBeVisible();
+      await app.screenshot("inline-preview");
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
@@ -75,7 +85,7 @@ test(
 test(
   "A TSX plugin shares edits between threads and accepts source updates",
   WEB,
-  async ({ t3, screen, app }) => {
+  async ({ t3, screen, app, browser }) => {
     const project = await t3.project("clips");
     const first = await t3.thread({ project, title: "Clips", messages: ["First"] });
     const next = await t3.thread({ project, title: "Titles", messages: ["Second"] });
@@ -137,7 +147,18 @@ export default function Notes({state,setState}) {
     await start.press("Enter");
     await expect(screen.getByText("Duration · 4.0 s")).toBeVisible();
     await expect(button("Close Clip Studio")).toBeVisible();
+    await expect(browser.locator('iframe[title="Trim range"]')).toBeHidden();
+    await button("Show timeline").tap();
+    const timeline = browser.frameLocator('iframe[title="Trim range"]');
+    await expect(timeline.getByText("4.0 s selected")).toBeVisible();
+    await timeline.getByRole("slider", "Trim start").press("ArrowRight");
+    await expect(screen.getByText("Duration · 3.9 s")).toBeVisible();
+    await start.fill("1.0");
+    await start.press("Enter");
+    await expect(timeline.getByText("4.0 s selected")).toBeVisible();
     await app.screenshot("studio");
+    await button("Hide timeline").tap();
+    await expect(browser.locator('iframe[title="Trim range"]')).toBeHidden();
     await button("Close Clip Studio").tap();
     await button("Clip Studio").tap();
     await expect(screen.getByText("Duration · 4.0 s")).toBeVisible();

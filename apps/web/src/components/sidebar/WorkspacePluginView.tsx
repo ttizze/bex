@@ -10,6 +10,9 @@ import {
   type PluginLink,
   type PluginBrowser,
   type PluginCopy,
+  type PluginPage,
+  pluginDocument,
+  receivePluginMessage,
   type PluginFactory,
 } from "@t3tools/client-runtime/workspace-plugin-react";
 import { useAtomValue } from "@effect/atom-react";
@@ -24,7 +27,8 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { resolveReachableExternalServerUrl } from "~/browser/browserTargetResolver";
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { openUrlInPreview } from "~/browser/openFileInPreview";
 import { usePreviewAvailable } from "~/browser/previewRuntime";
@@ -198,6 +202,85 @@ function Browser({ url, label }: PluginBrowser) {
     </>
   );
 }
+
+function PluginWebView(props: PluginPage) {
+  const { threadRef } = usePluginHost();
+  const { environmentId } = threadRef;
+  const allowed = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
+  if ("html" in props) return <InlineDocument key={props.html} {...props} />;
+  if (!allowed || !validPluginItem({ type: "browser", url: props.url })) return null;
+  let src: string;
+  try {
+    src = resolveReachableExternalServerUrl(environmentId, props.url);
+  } catch {
+    return <Browser label={props.title} url={props.url} />;
+  }
+  return (
+    <iframe
+      title={props.title}
+      src={src}
+      sandbox="allow-scripts allow-forms"
+      referrerPolicy="no-referrer"
+      className="block w-full border-0"
+      height={props.height ?? 320}
+    />
+  );
+}
+
+function InlineDocument({
+  title,
+  html,
+  height,
+  data,
+  onMessage,
+}: Extract<PluginPage, { html: string }>) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [port, setPort] = useState<MessagePort | null>(null);
+  const json = JSON.stringify(data ?? null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Bind exactly once to the original sandboxed document, not later navigations.
+  useLayoutEffect(() => {
+    let channel: MessagePort | undefined;
+    const connect = (event: MessageEvent) => {
+      if (
+        event.source !== frame.current?.contentWindow ||
+        event.data !== "t3-webview" ||
+        !event.ports[0]
+      )
+        return;
+      window.removeEventListener("message", connect);
+      channel = event.ports[0];
+      setPort(channel);
+    };
+    window.addEventListener("message", connect);
+    return () => {
+      window.removeEventListener("message", connect);
+      channel?.close();
+    };
+  }, []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Keep the document's channel connected to the current plugin handler.
+  useEffect(() => {
+    if (!port) return;
+    const handle = (event: MessageEvent) => receivePluginMessage(event.data, onMessage);
+    port.addEventListener("message", handle);
+    port.start();
+    return () => port.removeEventListener("message", handle);
+  }, [port, onMessage]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Update the frame without recreating its DOM or editor state.
+  useEffect(() => {
+    port?.postMessage(json);
+  }, [port, json]);
+  return (
+    <iframe
+      ref={frame}
+      title={title}
+      sandbox="allow-scripts"
+      srcDoc={pluginDocument(html)}
+      className="block w-full border-0"
+      height={height ?? 320}
+    />
+  );
+}
+
 function Field({ label, value, onSubmit }: PluginField) {
   return (
     <form
@@ -255,7 +338,7 @@ async function load(code: string) {
     "react-native": native,
     "react-dom": dom,
     "react-dom/client": client,
-    "@t3/plugin": { Button: Action, Field, File, Browser, Copy, Video },
+    "@t3/plugin": { Button: Action, Field, File, Browser, WebView: PluginWebView, Copy, Video },
   });
 }
 
