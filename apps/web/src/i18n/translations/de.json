@@ -23534,5 +23534,18 @@
   "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
   "c38ec1ad5100c82e": "Manuelles Update erforderlich",
   "bfd4ecb7c3b3287e": "Downloads öffnen",
-  "f463760dbdf1e4fa": ["Aktualisiere T3 Code auf diesem Computer manuell auf ", ["version"], "."]
+  "f463760dbdf1e4fa": ["Aktualisiere T3 Code auf diesem Computer manuell auf ", ["version"], "."],
+  "9e4ac0c8a4d728e4": "Änderungen am Arbeitsbereich konnten nicht gespeichert werden.",
+  "f58a9ae3214613eb": "Gib einen Pfad relativ zu diesem Projekt ein.",
+  "6610519376facd92": "Ungültiges Plugin. Prüfe die Version und die Seitenleisteneinträge.",
+  "dbaafabaf2740fc0": "Datei anheften",
+  "44059d6218146185": "URL öffnen",
+  "84ed9d16e00b99fa": "Arbeitsbereich-Plugins",
+  "646554f8e6058fca": "Öffne eine Seite rechts oder hefte ihre URL für dieses Projekt an.",
+  "94ea033a97907cf3": "Füge ein Plugin-Manifest ein. Dieselbe ID aktualisiert ein vorhandenes Plugin. Angeheftete Elemente werden auf gekoppelten Geräten geteilt.",
+  "1adf05e55b7c22fa": "Plugin-Manifest",
+  "a6d1ebb4cc28976f": "Installieren oder aktualisieren",
+  "7b0aa21dde485b57": "Öffnen",
+  "c6d3781ad96839dc": "Beispiel verwenden",
+  "54957581072b6b91": "URL anheften"
 }

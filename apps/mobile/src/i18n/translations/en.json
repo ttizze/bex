@@ -13965,5 +13965,21 @@
   "a244ed9424fae977": "Reset swipe actions",
   "2e7e31ce49484ffa": ["Opens the thread. Swipe left for ", ["actions"], "."],
   "21b356f469c39669": "Unread",
-  "32f0cde520fa2f89": "Open automation"
+  "32f0cde520fa2f89": "Open automation",
+  "9e4ac0c8a4d728e4": "Could not save workspace changes.",
+  "44059d6218146185": "Open URL",
+  "5161e30ce57d5771": "Use localhost for a server running on your computer.",
+  "7b0aa21dde485b57": "Open",
+  "269f08fbbcdb3dcf": "Paste a plugin manifest. The same ID updates an existing plugin.",
+  "f58a9ae3214613eb": "Enter a path relative to this project.",
+  "da50ff91e66da8c8": "Pins are shared across paired devices.",
+  "a6d1ebb4cc28976f": "Install or update",
+  "107ff5d9c23c6c12": "Pin",
+  "6610519376facd92": "Invalid plugin. Check the version and sidebar entries.",
+  "dbaafabaf2740fc0": "Pin file",
+  "bc06314edfc754fd": "Pin URL",
+  "e31fe3b76c386aef": "Install plugin",
+  "461243bd0c804d8e": "Manage plugins",
+  "deac3ea8d60804a3": "Disable",
+  "4a28b56ab348075e": "Enable"
 }

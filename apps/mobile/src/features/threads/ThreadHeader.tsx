@@ -22,6 +22,7 @@ import {
 } from "../../state/session";
 import { useNowAfter } from "../../lib/clock";
 import { useThreadListActions } from "../home/useThreadListActions";
+import { useWorkspacePluginMenu } from "./useWorkspacePluginMenu";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
 import { useThreadListNow } from "./use-thread-list-now";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -153,7 +154,15 @@ export function ThreadHeader(props: {
     gitMenu && props.activityMenu
       ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }
       : (gitMenu ?? props.activityMenu);
-  const menus = [threadMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu != null);
+  const workspaceMenu = useWorkspacePluginMenu({
+    environmentId,
+    thread: props.draft ? undefined : props.thread,
+    config: serverConfig,
+    canOpenFiles: props.gitControls.canOpenFiles,
+  });
+  const menus = [threadMenu, workspaceMenu, terminalMenu].filter(
+    (menu): menu is AppBarMenu => menu != null,
+  );
 
   const bar = (
     <AppBar

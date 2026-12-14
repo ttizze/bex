@@ -23463,5 +23463,18 @@
     "Actualiza T3 Code a la versión ",
     ["version"],
     " manualmente en este equipo."
-  ]
+  ],
+  "9e4ac0c8a4d728e4": "No se pudieron guardar los cambios del espacio de trabajo.",
+  "f58a9ae3214613eb": "Introduce una ruta relativa a este proyecto.",
+  "6610519376facd92": "Complemento no válido. Revisa la versión y las entradas de la barra lateral.",
+  "dbaafabaf2740fc0": "Fijar archivo",
+  "44059d6218146185": "Abrir URL",
+  "84ed9d16e00b99fa": "Complementos del espacio de trabajo",
+  "646554f8e6058fca": "Abre una página en el panel derecho o fija su URL para este proyecto.",
+  "94ea033a97907cf3": "Pega un manifiesto de complemento. Si el ID coincide, se actualiza el complemento existente. Los elementos fijados se comparten entre dispositivos vinculados.",
+  "1adf05e55b7c22fa": "Manifiesto del complemento",
+  "a6d1ebb4cc28976f": "Instalar o actualizar",
+  "7b0aa21dde485b57": "Abrir",
+  "c6d3781ad96839dc": "Usar ejemplo",
+  "54957581072b6b91": "Fijar URL"
 }

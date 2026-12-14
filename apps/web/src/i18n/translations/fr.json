@@ -23571,5 +23571,18 @@
     "Sur cette machine, mettez T3 Code à jour manuellement vers la version ",
     ["version"],
     "."
-  ]
+  ],
+  "9e4ac0c8a4d728e4": "Impossible d’enregistrer les modifications de l’espace de travail.",
+  "f58a9ae3214613eb": "Saisissez un chemin relatif à ce projet.",
+  "6610519376facd92": "Plugin non valide. Vérifiez la version et les entrées de la barre latérale.",
+  "dbaafabaf2740fc0": "Épingler un fichier",
+  "44059d6218146185": "Ouvrir une URL",
+  "84ed9d16e00b99fa": "Plugins de l’espace de travail",
+  "646554f8e6058fca": "Ouvrez une page à droite ou épinglez son URL pour ce projet.",
+  "94ea033a97907cf3": "Collez un manifeste de plugin. Le même identifiant met à jour un plugin existant. Les éléments épinglés sont partagés entre les appareils associés.",
+  "1adf05e55b7c22fa": "Manifeste du plugin",
+  "a6d1ebb4cc28976f": "Installer ou mettre à jour",
+  "7b0aa21dde485b57": "Ouvrir",
+  "c6d3781ad96839dc": "Utiliser l’exemple",
+  "54957581072b6b91": "Épingler une URL"
 }

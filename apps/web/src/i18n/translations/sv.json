@@ -23300,5 +23300,18 @@
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "bfd4ecb7c3b3287e": "Öppna nedladdningssidan",
-  "f463760dbdf1e4fa": ["Uppdatera T3 Code till ", ["version"], " manuellt på den här datorn."]
+  "f463760dbdf1e4fa": ["Uppdatera T3 Code till ", ["version"], " manuellt på den här datorn."],
+  "9e4ac0c8a4d728e4": "Det gick inte att spara ändringar i arbetsytan.",
+  "f58a9ae3214613eb": "Ange en sökväg relativ till projektet.",
+  "6610519376facd92": "Ogiltigt tillägg. Kontrollera version och sidofältsposter.",
+  "dbaafabaf2740fc0": "Fäst fil",
+  "44059d6218146185": "Öppna URL",
+  "84ed9d16e00b99fa": "Tillägg för arbetsytan",
+  "646554f8e6058fca": "Öppna en sida i den högra panelen eller fäst dess URL i projektet.",
+  "94ea033a97907cf3": "Klistra in ett tilläggsmanifest. Samma ID uppdaterar ett befintligt tillägg. Fästa objekt delas mellan parkopplade enheter.",
+  "1adf05e55b7c22fa": "Tilläggsmanifest",
+  "a6d1ebb4cc28976f": "Installera eller uppdatera",
+  "7b0aa21dde485b57": "Öppna",
+  "c6d3781ad96839dc": "Använd exempel",
+  "54957581072b6b91": "Fäst URL"
 }

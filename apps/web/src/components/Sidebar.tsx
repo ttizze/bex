@@ -79,6 +79,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
+import { WorkspacePlugins } from "./sidebar/WorkspacePlugins";
 import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import {
   memo,
@@ -3631,6 +3632,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
+          {!isSearchingThreads && routeThreadRef && (
+            <WorkspacePlugins
+              key={routeThreadKey}
+              threadRef={routeThreadRef}
+              onOpen={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+            />
+          )}
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext

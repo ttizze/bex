@@ -14055,5 +14055,21 @@
   "a244ed9424fae977": "Återställ svepåtgärder",
   "2e7e31ce49484ffa": ["Öppnar tråden. Svep åt vänster för att visa ", ["actions"], "."],
   "21b356f469c39669": "Oläst",
-  "32f0cde520fa2f89": "Öppna automatisering"
+  "32f0cde520fa2f89": "Öppna automatisering",
+  "9e4ac0c8a4d728e4": "Det gick inte att spara ändringar i arbetsytan.",
+  "44059d6218146185": "Öppna URL",
+  "5161e30ce57d5771": "Använd localhost för en server som körs på din dator.",
+  "7b0aa21dde485b57": "Öppna",
+  "269f08fbbcdb3dcf": "Klistra in ett tilläggsmanifest. Samma ID uppdaterar ett befintligt tillägg.",
+  "f58a9ae3214613eb": "Ange en sökväg relativ till projektet.",
+  "da50ff91e66da8c8": "Fästa objekt delas mellan parkopplade enheter.",
+  "a6d1ebb4cc28976f": "Installera eller uppdatera",
+  "107ff5d9c23c6c12": "Fäst",
+  "6610519376facd92": "Ogiltigt tillägg. Kontrollera version och sidofältsposter.",
+  "dbaafabaf2740fc0": "Fäst fil",
+  "bc06314edfc754fd": "Fäst URL",
+  "e31fe3b76c386aef": "Installera tillägg",
+  "461243bd0c804d8e": "Hantera tillägg",
+  "deac3ea8d60804a3": "Inaktivera",
+  "4a28b56ab348075e": "Aktivera"
 }

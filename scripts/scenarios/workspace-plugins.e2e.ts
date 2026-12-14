@@ -1,0 +1,73 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- loopback page for the host browser
+import * as NodeHttp from "node:http";
+import { expect } from "e2e";
+import { test, WEB } from "./t3.ts";
+
+test(
+  "A workspace plugin follows its project and opens a file and a local page in the current thread",
+  WEB,
+  async ({ t3, app, screen, browser }) => {
+    const server = NodeHttp.createServer((request, response) => {
+      response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      response.end(`<!doctype html><title>${request.url === "/preview" ? "Project preview" : "Other page"}</title>
+        <body style="height:100vh;font:20px system-ui;padding:20px" onpointerdown="document.title = 'Preview selected'">
+          <h2>Project preview</h2><p>Served by the paired host.</p>
+        </body>`);
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("No page port");
+      const project = await t3.project("demo", { "README.md": "# Pinned document" });
+      const thread = await t3.thread({ project, title: "Development", messages: ["First thread"] });
+      const second = await t3.thread({
+        project,
+        title: "Documentation",
+        messages: ["Second thread"],
+      });
+      await t3.open(thread);
+      const button = (name: string) => screen.getByRole("button", name, { exact: true });
+      await button("Workspace plugins").tap();
+      await button("Use example").tap();
+      await button("Install or update").tap();
+      await expect(button("README.md")).toBeVisible();
+
+      await t3.open(second);
+      await button("README.md").tap();
+      await expect(button("Close README.md")).toBeVisible();
+      await expect(screen.getByText("Pinned document", { exact: false })).toBeVisible();
+      await app.screenshot("pinned-file");
+
+      await button("Workspace plugins").tap();
+      await button("Edit Dev").tap();
+      const manifest = screen.getByRole("textbox", "Plugin manifest");
+      await expect(manifest).toHaveValue(/localhost:3000/);
+      await manifest.fill(
+        JSON.stringify({
+          apiVersion: 1,
+          id: "dev",
+          name: "Dev",
+          layout: "grid",
+          sidebar: [
+            { type: "file", path: "README.md", label: "Docs" },
+            { type: "browser", url: `http://localhost:${address.port}/preview`, label: "Preview" },
+          ],
+        }),
+      );
+      await button("Install or update").tap();
+      await button("Preview").tap();
+      await expect(screen.getByText("Project preview", { exact: true })).toBeVisible();
+      // The tab title can arrive before the browser has painted a frame and accepts input.
+      await browser.locator('canvas[width]:has(~ textarea[aria-label="Browser page"])').tap();
+      await expect(screen.getByText("Preview selected", { exact: true })).toBeVisible();
+      await app.screenshot("localhost-web");
+      await button("Workspace plugins").tap();
+      await screen.getByRole("switch", "Dev").tap();
+      await expect(button("Docs")).toBeHidden();
+      await button("Remove Dev").tap();
+      await expect(screen.getByRole("switch", "Dev")).toBeHidden();
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  },
+);

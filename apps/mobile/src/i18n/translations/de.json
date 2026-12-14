@@ -14235,5 +14235,21 @@
   "a244ed9424fae977": "Wischaktionen zurücksetzen",
   "2e7e31ce49484ffa": ["Öffnet den Thread. Nach links wischen für ", ["actions"], "."],
   "21b356f469c39669": "Ungelesen",
-  "32f0cde520fa2f89": "Automatisierung öffnen"
+  "32f0cde520fa2f89": "Automatisierung öffnen",
+  "9e4ac0c8a4d728e4": "Änderungen am Arbeitsbereich konnten nicht gespeichert werden.",
+  "44059d6218146185": "URL öffnen",
+  "5161e30ce57d5771": "Verwende localhost für einen Server auf deinem Computer.",
+  "7b0aa21dde485b57": "Öffnen",
+  "269f08fbbcdb3dcf": "Füge ein Plugin-Manifest ein. Dieselbe ID aktualisiert ein vorhandenes Plugin.",
+  "f58a9ae3214613eb": "Gib einen Pfad relativ zu diesem Projekt ein.",
+  "da50ff91e66da8c8": "Angeheftete Elemente werden auf gekoppelten Geräten geteilt.",
+  "a6d1ebb4cc28976f": "Installieren oder aktualisieren",
+  "107ff5d9c23c6c12": "Anheften",
+  "6610519376facd92": "Ungültiges Plugin. Prüfe die Version und die Seitenleisteneinträge.",
+  "dbaafabaf2740fc0": "Datei anheften",
+  "bc06314edfc754fd": "URL anheften",
+  "e31fe3b76c386aef": "Plugin installieren",
+  "461243bd0c804d8e": "Plugins verwalten",
+  "deac3ea8d60804a3": "Deaktivieren",
+  "4a28b56ab348075e": "Aktivieren"
 }

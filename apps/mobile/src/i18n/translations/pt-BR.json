@@ -14182,5 +14182,21 @@
     "."
   ],
   "21b356f469c39669": "Não lida",
-  "32f0cde520fa2f89": "Abrir automação"
+  "32f0cde520fa2f89": "Abrir automação",
+  "9e4ac0c8a4d728e4": "Não foi possível salvar as alterações no espaço de trabalho.",
+  "44059d6218146185": "Abrir URL",
+  "5161e30ce57d5771": "Use localhost para um servidor em execução no seu computador.",
+  "7b0aa21dde485b57": "Abrir",
+  "269f08fbbcdb3dcf": "Cole um manifesto de plugin. O mesmo ID atualiza um plugin existente.",
+  "f58a9ae3214613eb": "Insira um caminho relativo a este projeto.",
+  "da50ff91e66da8c8": "Os itens fixados são compartilhados entre dispositivos pareados.",
+  "a6d1ebb4cc28976f": "Instalar ou atualizar",
+  "107ff5d9c23c6c12": "Fixar",
+  "6610519376facd92": "Plugin inválido. Verifique a versão e as entradas da barra lateral.",
+  "dbaafabaf2740fc0": "Fixar arquivo",
+  "bc06314edfc754fd": "Fixar URL",
+  "e31fe3b76c386aef": "Instalar plugin",
+  "461243bd0c804d8e": "Gerenciar plugins",
+  "deac3ea8d60804a3": "Desativar",
+  "4a28b56ab348075e": "Ativar"
 }

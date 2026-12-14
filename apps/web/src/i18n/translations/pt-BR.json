@@ -23472,5 +23472,18 @@
     "Atualize o T3 Code manualmente para a versão ",
     ["version"],
     " nesta máquina."
-  ]
+  ],
+  "9e4ac0c8a4d728e4": "Não foi possível salvar as alterações no espaço de trabalho.",
+  "f58a9ae3214613eb": "Insira um caminho relativo a este projeto.",
+  "6610519376facd92": "Plugin inválido. Verifique a versão e as entradas da barra lateral.",
+  "dbaafabaf2740fc0": "Fixar arquivo",
+  "44059d6218146185": "Abrir URL",
+  "84ed9d16e00b99fa": "Plugins do espaço de trabalho",
+  "646554f8e6058fca": "Abra uma página no painel direito ou fixe a URL para este projeto.",
+  "94ea033a97907cf3": "Cole um manifesto de plugin. O mesmo ID atualiza um plugin existente. Os itens fixados são compartilhados entre dispositivos pareados.",
+  "1adf05e55b7c22fa": "Manifesto do plugin",
+  "a6d1ebb4cc28976f": "Instalar ou atualizar",
+  "7b0aa21dde485b57": "Abrir",
+  "c6d3781ad96839dc": "Usar exemplo",
+  "54957581072b6b91": "Fixar URL"
 }

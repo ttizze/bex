@@ -25142,5 +25142,22 @@
   "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "bfd4ecb7c3b3287e": "Otwórz stronę pobierania",
-  "f463760dbdf1e4fa": ["Zaktualizuj ręcznie T3 Code do wersji ", ["version"], " na tym komputerze."]
+  "f463760dbdf1e4fa": [
+    "Zaktualizuj ręcznie T3 Code do wersji ",
+    ["version"],
+    " na tym komputerze."
+  ],
+  "9e4ac0c8a4d728e4": "Nie udało się zapisać zmian w obszarze roboczym.",
+  "f58a9ae3214613eb": "Podaj ścieżkę względem tego projektu.",
+  "6610519376facd92": "Nieprawidłowa wtyczka. Sprawdź wersję i elementy paska bocznego.",
+  "dbaafabaf2740fc0": "Przypnij plik",
+  "44059d6218146185": "Otwórz adres URL",
+  "84ed9d16e00b99fa": "Wtyczki obszaru roboczego",
+  "646554f8e6058fca": "Otwórz stronę w prawym panelu lub przypnij jej adres URL do projektu.",
+  "94ea033a97907cf3": "Wklej manifest wtyczki. Ten sam identyfikator zaktualizuje istniejącą wtyczkę. Przypięte elementy są wspólne dla sparowanych urządzeń.",
+  "1adf05e55b7c22fa": "Manifest wtyczki",
+  "a6d1ebb4cc28976f": "Zainstaluj lub zaktualizuj",
+  "7b0aa21dde485b57": "Otwórz",
+  "c6d3781ad96839dc": "Użyj przykładu",
+  "54957581072b6b91": "Przypnij adres URL"
 }

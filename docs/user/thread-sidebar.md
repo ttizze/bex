@@ -22,6 +22,31 @@ Threads don't require a project. Pick **No project** (or press `mod+alt+n` on we
 - **Send and go to next** (web/desktop): Press the same shortcut in an existing idle thread to send and open the next thread in the list. After the last thread, it opens a new thread. If your send shortcut already requires `Cmd/Ctrl+Enter`, add `Shift`.
 - **Same prompt, multiple models** (web/desktop, Git projects): `Shift`-click models in a new thread's model picker to select several. Sending starts a separate thread and worktree for each model.
 
+## Pin files and local pages
+
+Open a thread in a project. On desktop and web, use the **Workspace** row in the left sidebar. On iOS and Android, tap the globe in the thread header.
+
+- **Pin file** takes a path relative to the project, such as `docs/notes.md`. Opening the pin reads the file from the current thread's working directory.
+- **Open URL** opens a page once. Enter `localhost:3000` to reach a service running on the connected computer. On mobile, the host's [preview tunnel](./remote-access.md) must be enabled. Use **Pin URL** to keep the address.
+- **Workspace plugins** on desktop or **Install plugin** on mobile accepts a JSON manifest. Try **Use example** on desktop, or paste this example and adjust the path and port.
+
+```json
+{
+  "apiVersion": 1,
+  "id": "site",
+  "name": "Site",
+  "layout": "grid",
+  "sidebar": [
+    { "type": "file", "path": "README.md", "label": "Notes" },
+    { "type": "browser", "url": "http://localhost:3000", "label": "Preview" }
+  ]
+}
+```
+
+Choose `list` or `grid` for the sidebar. Mobile presents the same entries in a native menu. Selecting an entry opens the existing file viewer or browser. Manifests cannot run scripts. Installing the same ID updates its entries and keeps its enabled state. Use **Workspace plugins** or **Manage plugins** to disable or remove an installation.
+
+Pins are stored in the host's settings and shared across devices connected to that host. Anyone who can read those settings can see the paths and URLs. Keep credentials and private tokens out of them.
+
 ## Move a thread on the same machine
 
 Choose **Move to project…** from an idle thread's menu or the command palette. The thread keeps its conversation and link. The next message runs in the destination project folder. Files stay in the folder where you left them.

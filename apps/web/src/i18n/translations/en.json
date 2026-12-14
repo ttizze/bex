@@ -23159,5 +23159,18 @@
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "c38ec1ad5100c82e": "Manual update required",
   "bfd4ecb7c3b3287e": "Open downloads",
-  "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."]
+  "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."],
+  "9e4ac0c8a4d728e4": "Could not save workspace changes.",
+  "f58a9ae3214613eb": "Enter a path relative to this project.",
+  "6610519376facd92": "Invalid plugin. Check the version and sidebar entries.",
+  "dbaafabaf2740fc0": "Pin file",
+  "44059d6218146185": "Open URL",
+  "84ed9d16e00b99fa": "Workspace plugins",
+  "646554f8e6058fca": "Open a page in the right panel or pin its URL for this project.",
+  "94ea033a97907cf3": "Paste a plugin manifest. The same ID updates an existing plugin. Pins are shared across paired devices.",
+  "1adf05e55b7c22fa": "Plugin manifest",
+  "a6d1ebb4cc28976f": "Install or update",
+  "7b0aa21dde485b57": "Open",
+  "c6d3781ad96839dc": "Use example",
+  "54957581072b6b91": "Pin URL"
 }

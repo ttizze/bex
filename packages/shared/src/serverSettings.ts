@@ -22,6 +22,7 @@ import {
   type ServerProvider,
   ServerSettings,
   type ServerSettingsPatch,
+  type WorkspacePluginChange,
   withIdleCompaction,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
@@ -397,6 +398,27 @@ export function setProjectMcpServer(
   };
 }
 
+function changeWorkspacePlugin(
+  current: ServerSettings["workspacePlugins"],
+  change: WorkspacePluginChange,
+): ServerSettings["workspacePlugins"] {
+  const { projectId } = change;
+  const projects = new Map(Object.entries(current));
+  const plugins = new Map(projects.get(projectId)?.map((plugin) => [plugin.id, plugin]));
+  if ("install" in change) {
+    const { id } = change.install;
+    plugins.set(id, { ...change.install, enabled: plugins.get(id)?.enabled ?? true });
+  } else if ("remove" in change) {
+    plugins.delete(change.remove);
+  } else {
+    const plugin = plugins.get(change.id);
+    if (plugin) plugins.set(change.id, { ...plugin, enabled: change.enabled });
+  }
+  if (plugins.size === 0) projects.delete(projectId);
+  else projects.set(projectId, [...plugins.values()]);
+  return Object.fromEntries(projects);
+}
+
 export function applyServerSettingsPatch(
   current: ServerSettings,
   rawPatch: ServerSettingsPatch,
@@ -429,6 +451,7 @@ export function applyServerSettingsPatch(
     projectAgentBrowserAccessOverrides: _legacyBrowserAccess,
     projectAutoPullOverrides: _legacyAutoPull,
     projectScriptOverrides: _legacyScripts,
+    workspacePlugin,
     ...patchForMerge
   } = patch;
   const currentBackgroundActivity = normalizeServerBackgroundActivitySettings(current);
@@ -522,6 +545,9 @@ export function applyServerSettingsPatch(
   const disabled = next.disabledAgentMcpServers;
   const nextWithReplacementsBase = {
     ...next,
+    workspacePlugins: workspacePlugin
+      ? changeWorkspacePlugin(current.workspacePlugins, workspacePlugin)
+      : current.workspacePlugins,
     disabledAgentMcpServers:
       !setAgentMcpServerOff ||
       disabled.includes(setAgentMcpServerOff.name) === setAgentMcpServerOff.off

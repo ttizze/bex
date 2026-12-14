@@ -112,6 +112,61 @@ function strictSecretReferencePaths(
 }
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings", (it) => {
+  it.effect(
+    "keeps concurrent workspace plugin installs and broadcasts project-scoped updates",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const service = yield* ServerSettingsModule.ServerSettingsService;
+          const config = yield* ServerConfig.ServerConfig;
+          const fs = yield* FileSystem.FileSystem;
+          const projectId = ProjectId.make("repo");
+          const other = ProjectId.make("other");
+          const install = {
+            apiVersion: 1,
+            id: "dev",
+            name: "Dev",
+            sidebar: [{ type: "file", path: "src/画面.tsx" }],
+          } as const;
+          const browser = {
+            ...install,
+            id: "preview",
+            sidebar: [{ type: "browser", url: "http://localhost:3000" }],
+          } as const;
+          yield* Effect.all(
+            [
+              service.updateSettings({ workspacePlugin: { projectId, install } }),
+              service.updateSettings({ workspacePlugin: { projectId, install: browser } }),
+              service.updateSettings({ workspacePlugin: { projectId: other, install } }),
+            ],
+            { concurrency: "unbounded" },
+          );
+          yield* service.updateSettings({
+            workspacePlugin: { projectId, id: install.id, enabled: false },
+          });
+          const changes = yield* service.subscribeChanges;
+          const renamed = { ...install, name: "Files" };
+          yield* service.updateSettings({ workspacePlugin: { projectId, install: renamed } });
+          const received = Option.getOrThrow(yield* Stream.runHead(changes));
+          assert.deepEqual(
+            received.workspacePlugins[projectId]?.find((p) => p.id === install.id),
+            { ...renamed, enabled: false },
+          );
+          yield* service.updateSettings({ workspacePlugin: { projectId, remove: install.id } });
+          const saved = yield* decodeServerSettingsJson(
+            yield* fs.readFileString(config.settingsPath),
+          );
+          assert.deepEqual(saved.workspacePlugins, {
+            [projectId]: [{ ...browser, enabled: true }],
+            [other]: [{ ...install, enabled: true }],
+          });
+          const last = yield* service.updateSettings({
+            workspacePlugin: { projectId, remove: browser.id },
+          });
+          assert.deepEqual(last.workspacePlugins, { [other]: [{ ...install, enabled: true }] });
+        }),
+      ).pipe(Effect.provide(layerServerSettings())),
+  );
   it.effect("persists and broadcasts model preferences to other connected clients", () =>
     Effect.scoped(
       Effect.gen(function* () {

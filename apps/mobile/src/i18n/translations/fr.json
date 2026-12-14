@@ -14243,5 +14243,21 @@
     "."
   ],
   "21b356f469c39669": "Non lu",
-  "32f0cde520fa2f89": "Ouvrir l’automatisation"
+  "32f0cde520fa2f89": "Ouvrir l’automatisation",
+  "9e4ac0c8a4d728e4": "Impossible d’enregistrer les modifications de l’espace de travail.",
+  "44059d6218146185": "Ouvrir une URL",
+  "5161e30ce57d5771": "Utilisez localhost pour un serveur sur votre ordinateur.",
+  "7b0aa21dde485b57": "Ouvrir",
+  "269f08fbbcdb3dcf": "Collez un manifeste de plugin. Le même identifiant met à jour un plugin existant.",
+  "f58a9ae3214613eb": "Saisissez un chemin relatif à ce projet.",
+  "da50ff91e66da8c8": "Les éléments épinglés sont partagés entre les appareils associés.",
+  "a6d1ebb4cc28976f": "Installer ou mettre à jour",
+  "107ff5d9c23c6c12": "Épingler",
+  "6610519376facd92": "Plugin non valide. Vérifiez la version et les entrées de la barre latérale.",
+  "dbaafabaf2740fc0": "Épingler un fichier",
+  "bc06314edfc754fd": "Épingler une URL",
+  "e31fe3b76c386aef": "Installer un plugin",
+  "461243bd0c804d8e": "Gérer les plugins",
+  "deac3ea8d60804a3": "Désactiver",
+  "4a28b56ab348075e": "Activer"
 }
