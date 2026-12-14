@@ -1,3 +1,4 @@
+import { isTPlus } from "../lib/mobileBranding";
 import type { ColorValue } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { withUniwind } from "uniwind";
@@ -9,6 +10,23 @@ export function T3Wordmark(props: {
   readonly color?: ColorValue;
   readonly colorClassName?: string;
 }) {
+  if (isTPlus) {
+    return (
+      <Svg
+        accessibilityLabel="t++"
+        height={props.height}
+        width={props.height * 1.6}
+        viewBox="0 0 80 50"
+      >
+        <ThemedPath
+          d="M8 1h11v12h11v9H19v12q0 5 6 5h5v10h-7Q8 49 8 34V22H1v-9h7ZM40 14h7v7h7v7h-7v7h-7v-7h-7v-7h7ZM65 14h7v7h7v7h-7v7h-7v-7h-7v-7h7Z"
+          color={props.color}
+          colorClassName={props.colorClassName}
+          fill="currentColor"
+        />
+      </Svg>
+    );
+  }
   const aspectRatio = 94.3941 / 56.96;
   return (
     <Svg

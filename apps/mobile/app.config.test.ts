@@ -6,7 +6,10 @@ import assetLinks from "../web/public/.well-known/assetlinks.json";
 
 // Keep config parsing independent of local env files and build credentials.
 vi.mock("../../scripts/lib/public-config.ts", () => ({
-  loadRepoEnv: () => ({ APP_VARIANT: process.env.APP_VARIANT }),
+  loadRepoEnv: () => ({
+    APP_VARIANT: process.env.APP_VARIANT,
+    EXPO_PUBLIC_TPLUS: process.env.EXPO_PUBLIC_TPLUS,
+  }),
 }));
 
 afterEach(() => {
@@ -42,4 +45,35 @@ it.each([
     { scheme: "https", host, pathPrefix: "/threads/" },
   ]);
   expect(assetLinks.map((link) => link.target.package_name)).toContain(identifier);
+});
+
+it("isolates the t++ distribution from upstream accounts, updates and app groups", async () => {
+  vi.stubEnv("EXPO_PUBLIC_TPLUS", "1");
+  const config = await loadConfig("production");
+  expect(config.name).toBe("t++");
+  expect(config.scheme).toBe("tplusplus");
+  expect(config.ios?.bundleIdentifier).toBe("com.ttizze.tplusplus");
+  expect(config.ios?.associatedDomains).toBeUndefined();
+  expect(config.owner).toBeUndefined();
+  expect(config.extra?.eas.projectId).toBeUndefined();
+  expect(config.extra?.clerk).toBeUndefined();
+  expect(config.extra?.relay).toBeUndefined();
+  expect(config.updates).toEqual({ enabled: false });
+  expect(config.plugins).toContainEqual([
+    "expo-widgets",
+    expect.objectContaining({
+      bundleIdentifier: "com.ttizze.tplusplus.widgets",
+      groupIdentifier: "group.com.ttizze.tplusplus",
+    }),
+  ]);
+  expect(config.plugins).toContainEqual([
+    "expo-sharing",
+    expect.objectContaining({
+      ios: expect.objectContaining({
+        extensionBundleIdentifier: "com.ttizze.tplusplus.sharing",
+        appGroupId: "group.com.ttizze.tplusplus",
+      }),
+    }),
+  ]);
+  await expect(loadConfig("development")).rejects.toThrow("production distribution");
 });

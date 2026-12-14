@@ -1,3 +1,4 @@
+import { isTPlus } from "../../lib/mobileBranding";
 import { T, useGT } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -34,6 +35,14 @@ export function SettingsAboutRouteScreen() {
         contentContainerClassName="gap-6 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
+        {isTPlus ? (
+          <Text className="text-sm text-foreground-muted">
+            <T>
+              t++ is an unofficial fork of T3 Code. It is not affiliated with or endorsed by T3
+              Tools, Inc.
+            </T>
+          </Text>
+        ) : null}
         <AppSettingsSection />
       </ScrollView>
     </SettingsScreen>

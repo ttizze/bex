@@ -1,3 +1,4 @@
+import { mobileAppName } from "../../lib/mobileBranding";
 import { useAuth } from "@clerk/expo";
 import { useAtomValue } from "@effect/atom-react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -69,7 +70,7 @@ export function WelcomeRouteScreen() {
             className="text-center font-t3-bold text-white"
             style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25 }}
           >
-            {gt`Welcome to ${{ product: "T3 Code" }}`}
+            {gt`Welcome to ${{ product: mobileAppName }}`}
           </Text>
           <Text
             className="mt-3 max-w-[246px] text-center"

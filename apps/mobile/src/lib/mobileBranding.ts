@@ -1,3 +1,6 @@
+export const isTPlus = process.env.EXPO_PUBLIC_TPLUS === "1";
+export const mobileAppName = isTPlus ? "t++" : "T3 Code";
+
 export type MobileStageLabel = "Dev" | "Nightly";
 
 export function resolveMobileStageLabel(appVariant: unknown): MobileStageLabel | null {
