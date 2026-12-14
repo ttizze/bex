@@ -8,7 +8,7 @@ import {
   workspaceItemLabel,
   workspaceItemTarget,
   workspacePluginDetail,
-  type WorkspaceInput,
+  workspacePluginSource,
 } from "@t3tools/client-runtime/workspace-plugins";
 import {
   AuthFilesystemReadScope,
@@ -35,11 +35,15 @@ export function useWorkspacePluginMenu({
   thread,
   config,
   canOpenFiles,
+  onOpenPlugin,
+  onInstall,
 }: {
   readonly environmentId: EnvironmentId;
   readonly thread: EnvironmentThreadShell | undefined;
   readonly config: ServerConfig | null | undefined;
   readonly canOpenFiles: boolean;
+  readonly onOpenPlugin: (id: string) => void;
+  readonly onInstall: (source: string) => void;
 }): AppBarMenu | null {
   const gt = useGT();
   const navigation = useNavigation();
@@ -91,6 +95,14 @@ export function useWorkspacePluginMenu({
   }
   for (const plugin of plugins) {
     if (!plugin.enabled) continue;
+    if (plugin.program)
+      items.push({
+        id: "app:" + plugin.id,
+        title: plugin.name,
+        icon: "puzzlepiece.extension",
+        onPress: () => onOpenPlugin(plugin.id),
+      });
+    if (!plugin.sidebar.length) continue;
     const entries = plugin.sidebar.map((item) => ({
       id: `pin:${plugin.id}:${workspaceItemTarget(item)}`,
       title: workspaceItemLabel(item),
@@ -103,7 +115,7 @@ export function useWorkspacePluginMenu({
     else items.push({ id: `group:${plugin.id}`, title: plugin.name, items: entries });
   }
   if (canEdit) {
-    const add = (type: WorkspaceInput, name: string, icon: string) => {
+    const add = (type: "browser" | "file", name: string, icon: string) => {
       items.push({
         id: type,
         title: name,
@@ -113,29 +125,21 @@ export function useWorkspacePluginMenu({
             title: name,
             initialValue: "",
             message:
-              type === "plugin"
-                ? gt`Paste a plugin manifest. The same ID updates an existing plugin.`
-                : type === "file"
-                  ? gt`Enter a path relative to this project.`
-                  : gt`Pins are shared across paired devices.`,
+              type === "file"
+                ? gt`Enter a path relative to this project.`
+                : gt`Pins are shared across paired devices.`,
             placeholder:
               type === "file"
                 ? exampleWorkspacePlugin.sidebar[0].path
-                : type === "browser"
-                  ? exampleWorkspacePlugin.sidebar[1].url
-                  : JSON.stringify(exampleWorkspacePlugin),
-            confirmText: type === "plugin" ? gt`Install or update` : gt`Pin`,
+                : exampleWorkspacePlugin.sidebar[1].url,
+            confirmText: gt`Pin`,
             onConfirm: (value) => {
               const change = workspaceInstallation(projectId, type, value, plugins, uuidv4);
               if (change) void save(change);
               else
                 Dialog.alert(
                   name,
-                  type === "plugin"
-                    ? gt`Invalid plugin. Check the version and sidebar entries.`
-                    : type === "file"
-                      ? gt`Enter a path relative to this project.`
-                      : invalidUrl,
+                  type === "file" ? gt`Enter a path relative to this project.` : invalidUrl,
                 );
             },
           }),
@@ -143,7 +147,12 @@ export function useWorkspacePluginMenu({
     };
     if (canOpenFiles) add("file", gt`Pin file`, "pin");
     if (canPreview) add("browser", gt`Pin URL`, "link");
-    add("plugin", gt`Install plugin`, "puzzlepiece.extension");
+    items.push({
+      id: "install",
+      title: gt`Install plugin`,
+      icon: "puzzlepiece.extension",
+      onPress: () => onInstall(""),
+    });
     if (plugins.length)
       items.push({
         id: "manage",
@@ -156,6 +165,7 @@ export function useWorkspacePluginMenu({
           subtitle: workspacePluginDetail(plugin),
           onPress: () =>
             Dialog.choose(plugin.name, [
+              { text: gt`Edit`, onPress: () => onInstall(workspacePluginSource(plugin)) },
               {
                 text: plugin.enabled ? gt`Disable` : gt`Enable`,
                 onPress: () => void save({ projectId, id: plugin.id, enabled: !plugin.enabled }),

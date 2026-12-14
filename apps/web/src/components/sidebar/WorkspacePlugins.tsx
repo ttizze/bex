@@ -1,12 +1,15 @@
+import { WorkspacePluginView } from "./WorkspacePluginView";
 import { useAtomValue } from "@effect/atom-react";
 import {
   exampleWorkspacePlugin,
+  studioExample,
   projectPlugins,
   workspaceBrowserUrl,
   workspaceInstallation,
   workspaceItemLabel,
   workspaceItemTarget,
   workspacePluginDetail,
+  workspacePluginSource,
   type WorkspaceInput,
 } from "@t3tools/client-runtime/workspace-plugins";
 import {
@@ -186,6 +189,28 @@ export function WorkspacePlugins({
       {expanded &&
         active.map((plugin) => (
           <div key={plugin.id}>
+            {plugin.program &&
+              (plugin.program.placement === "sidebar" ? (
+                <WorkspacePluginView
+                  plugin={plugin}
+                  threadRef={threadRef}
+                  projectId={projectId}
+                  onOpen={onOpen}
+                />
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start"
+                  onClick={() => {
+                    useRightPanelStore.getState().openPlugin(threadRef, plugin.id);
+                    onOpen();
+                  }}
+                >
+                  <PuzzleIcon />
+                  <span className="truncate">{plugin.name}</span>
+                </Button>
+              ))}
             {plugin.sidebar.length > 1 && (
               <div className="truncate px-2 pt-2 text-xs text-muted-foreground">{plugin.name}</div>
             )}
@@ -228,7 +253,7 @@ export function WorkspacePlugins({
                 ? gt`Enter a path relative to this project.`
                 : mode === "browser"
                   ? gt`Open a page in the right panel or pin its URL for this project.`
-                  : gt`Paste a plugin manifest. The same ID updates an existing plugin. Pins are shared across paired devices.`}
+                  : gt`Paste TSX or a JSON manifest. The same ID updates an existing plugin. Code and state are shared across paired devices.`}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
@@ -248,8 +273,7 @@ export function WorkspacePlugins({
                       disabled={busy}
                       aria-label={gt`Edit ${{ name: plugin.name }}`}
                       onClick={() => {
-                        const { enabled: _enabled, ...manifest } = plugin;
-                        setInput(JSON.stringify(manifest, null, 2));
+                        setInput(workspacePluginSource(plugin));
                         setError("");
                       }}
                     >
@@ -289,6 +313,15 @@ export function WorkspacePlugins({
                   onClick={() => setInput(example)}
                 >
                   <T>Use example</T>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setInput(studioExample)}
+                >
+                  {" "}
+                  <T>Try Clip Studio</T>
                 </Button>
               </>
             ) : (

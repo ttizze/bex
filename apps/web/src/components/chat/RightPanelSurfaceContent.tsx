@@ -1,3 +1,4 @@
+import { WorkspacePluginPanel } from "../sidebar/WorkspacePluginView";
 import { useGT } from "gt-react";
 import type {
   EditorId,
@@ -262,6 +263,10 @@ export function RightPanelSurfaceContent(props: {
         <Suspense fallback={null}>
           <ThreadPullRequestsPanel threadRef={threadRef} />
         </Suspense>
+      );
+    case "plugin":
+      return (
+        <WorkspacePluginPanel threadRef={threadRef} pluginId={surface.pluginId} visible={visible} />
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;

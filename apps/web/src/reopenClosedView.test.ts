@@ -42,6 +42,23 @@ beforeEach(() => {
 });
 
 describe("reopenClosedView", () => {
+  it("reopens a persisted plugin tab by ID without saving its code or title", async () => {
+    const panels = useRightPanelStore.getState();
+    panels.openPlugin(threadRef, "clips");
+    panels.closeSurface(threadRef, "plugin:clips");
+    await useClosedViewStore.persist.rehydrate();
+    const [entry] = useClosedViewStore.getState().entries;
+    if (!entry) throw Error("Missing plugin in tab history");
+    expect(await reopenClosedView(entry, { openPreview: vi.fn(), workspaceAvailable: true })).toBe(
+      true,
+    );
+    const result = selectThreadRightPanelState(
+      useRightPanelStore.getState().byThreadKey,
+      threadRef,
+    );
+    expect(result.activeSurfaceId).toBe("plugin:clips");
+    expect(result.surfaces).toEqual([{ id: "plugin:clips", kind: "plugin", pluginId: "clips" }]);
+  });
   it.each([{ relativePath: "src/app.ts", line: 18, folderTrail: undefined }])(
     "restores the captured file or folder tab at '$relativePath'",
     async ({ relativePath, line, folderTrail }) => {

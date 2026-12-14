@@ -23308,10 +23308,20 @@
   "44059d6218146185": "Öppna URL",
   "84ed9d16e00b99fa": "Tillägg för arbetsytan",
   "646554f8e6058fca": "Öppna en sida i den högra panelen eller fäst dess URL i projektet.",
-  "94ea033a97907cf3": "Klistra in ett tilläggsmanifest. Samma ID uppdaterar ett befintligt tillägg. Fästa objekt delas mellan parkopplade enheter.",
   "1adf05e55b7c22fa": "Tilläggsmanifest",
   "a6d1ebb4cc28976f": "Installera eller uppdatera",
   "7b0aa21dde485b57": "Öppna",
   "c6d3781ad96839dc": "Använd exempel",
-  "54957581072b6b91": "Fäst URL"
+  "54957581072b6b91": "Fäst URL",
+  "be2976fb925bbc36": ["Sparade ", ["path"]],
+  "736bfc6bbf319f01": "Installera FFmpeg på värden för att exportera klipp.",
+  "7f390fd989960a4a": "Exporten misslyckades. Kontrollera videon och det valda intervallet.",
+  "e08a045c583268a4": "Exporterar…",
+  "e9834d40ba3eca62": "Exportera MP4",
+  "10f389a44d3c65f2": "Kunde inte uppdatera tillägget",
+  "16e993ce6db5bdc0": "Tillägget är inte tillgängligt",
+  "7ebec178f9461ad5": "Tillägget är inte tillgängligt",
+  "e321d312eb7386a8": "Tillämpa",
+  "aac73d0b8603cd1d": "Klistra in TSX eller ett JSON-manifest. Samma ID uppdaterar ett befintligt tillägg. Kod och tillstånd delas mellan parkopplade enheter.",
+  "a249b8254bd3679d": "Prova Clip Studio"
 }

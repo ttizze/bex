@@ -28,7 +28,7 @@ Open a thread in a project. On desktop and web, use the **Workspace** row in the
 
 - **Pin file** takes a path relative to the project, such as `docs/notes.md`. Opening the pin reads the file from the current thread's working directory.
 - **Open URL** opens a page once. Enter `localhost:3000` to reach a service running on the connected computer. On mobile, the host's [preview tunnel](./remote-access.md) must be enabled. Use **Pin URL** to keep the address.
-- **Workspace plugins** on desktop or **Install plugin** on mobile accepts a JSON manifest. Try **Use example** on desktop, or paste this example and adjust the path and port.
+- To group a set of pins, open **Workspace plugins** on desktop or **Install plugin** on mobile. Choose **Use example** on desktop, or paste the JSON below and adjust the path and port.
 
 ```json
 {
@@ -43,9 +43,23 @@ Open a thread in a project. On desktop and web, use the **Workspace** row in the
 }
 ```
 
-Choose `list` or `grid` for the sidebar. Mobile presents the same entries in a native menu. Selecting an entry opens the existing file viewer or browser. Manifests cannot run scripts. Installing the same ID updates its entries and keeps its enabled state. Use **Workspace plugins** or **Manage plugins** to disable or remove an installation.
+Choose `list` or `grid` for the sidebar. Mobile shows the entries in its Workspace menu. Selecting an entry opens the file viewer or browser for the current thread.
 
-Pins are stored in the host's settings and shared across devices connected to that host. Anyone who can read those settings can see the paths and URLs. Keep credentials and private tokens out of them.
+## Build your own workspace plugin
+
+Open **Workspace plugins** on desktop or **Install plugin** on mobile. Paste [this editable TSX example](./workspace-plugins/workspace.tsx) and choose **Install or update**. Open **Focus** on your phone or find the card in the desktop sidebar. Choose **Options** and change the preview port on one device. Press Return or **Apply**. Other clients connected to the same project pick up the change.
+
+- The first line `// @t3 sidebar focus Focus` sets the placement, ID and display name. Change `sidebar` to `panel` to open a right-hand tab on desktop. Mobile opens a native sheet from the globe menu for either placement.
+- Edit the source in **Workspace plugins** or on mobile under **Manage plugins**. Updating the same ID keeps saved values and the enabled setting. Disable it to hide it, or remove it to delete its source and state for the project.
+- Export one default function. Use `platform` to vary layout and `setState` inside a button or field handler to merge an update into the project's shared state. Use pure, synchronous rendering. The host reruns the function for each interaction. Only saved JSON values persist. If another device edits first, review the updated controls before trying again.
+- You can write components and TypeScript functions in that file. [Editor types](./workspace-plugins/t3.d.ts) and a [TypeScript configuration](./workspace-plugins/tsconfig.json) are available alongside the example. Use six-digit hex colors and numeric sizes. The desktop and mobile apps render the supported elements with their own controls. There are no imports, React hooks, DOM, network or shell APIs in the plugin.
+- Only install code you trust. Anyone with access to host settings can see the source, state, paths and URLs. Keep credentials out of them. Plugin actions require permission to edit settings. Files and previews use your existing permissions.
+
+### Trim a video
+
+Choose **Try Clip Studio**, install it and open **Clip Studio**. Place `video.mp4` in the current thread's working directory, or enter a relative path to an MP4, MOV or M4V file. Set IN and OUT in seconds, pressing Return or **Apply** after editing each field. Use the step buttons for tenths of a second. **Copy edit** copies the path and timing as JSON.
+
+**Export MP4** needs file read and write access and FFmpeg with H.264 and AAC support on the connected computer's PATH. It saves a new `clip-….mp4` in that working directory and shows the filename. The original stays intact. The edit is shared across threads in the project, while each thread resolves files in its own checkout.
 
 ## Move a thread on the same machine
 

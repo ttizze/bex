@@ -243,6 +243,8 @@ import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderS
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import * as ManagedProviders from "./policy/managedProviders.ts";
 import * as ServerSettings from "./serverSettings.ts";
+import { exportClip } from "./workspace/exportClip.ts";
+import { workspacePluginRequest } from "./workspace/plugin.ts";
 import { invalidateSettingsSecrets } from "./sourceControl/sourceControlHostSecrets.ts";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
@@ -2194,6 +2196,12 @@ export const layerWsRpc = (
       const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
       const storageCleanup = yield* StorageCleanup.StorageCleanup;
       const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
+      const clipContext = yield* Effect.context<Effect.Services<ReturnType<typeof exportClip>>>();
+      const resolveThreadRoot = Effect.fnUntraced(function* (threadId: ThreadId) {
+        const { thread } = yield* threadManagement.getThreadRecords(threadId, []);
+        const project = yield* projectService.getById(thread.projectId);
+        return Option.isSome(project) ? (thread.worktreePath ?? project.value.workspaceRoot) : null;
+      });
       const serverSettings = yield* ServerSettings.ServerSettingsService;
       const hostEnvironment = yield* HostProcess.Environment;
       const secretResolver = yield* SecretResolver.SecretResolver;
@@ -3758,6 +3766,16 @@ export const layerWsRpc = (
             Effect.andThen(threadHandoff.cancel(input)),
             Effect.as({}),
           ),
+        [WS_METHODS.workspaceExportClip]: Effect.fnUntraced(function* (input) {
+          const root = yield* resolveThreadRoot(input.threadId).pipe(
+            Effect.orElseSucceed(() => null),
+          );
+          if (!root) return { error: "source" } as const;
+          return yield* exportClip(root, input).pipe(Effect.provide(clipContext));
+        }),
+        [WS_METHODS.workspacePluginView]: ({ projectId, id, platform, revision }) =>
+          workspacePluginRequest(serverSettings, { projectId, id, platform, revision }),
+        [WS_METHODS.workspacePluginEvent]: (input) => workspacePluginRequest(serverSettings, input),
         [WS_METHODS.serverGetSettings]: (_input) =>
           Effect.map(serverSettings.getSettings, (settings) =>
             ServerSettings.redactServerSettingsForClient(settings, settingsClient),
@@ -4191,35 +4209,15 @@ export const layerWsRpc = (
                   : {}),
               });
             }
-            const thread = yield* threadManagement
-              .getThreadRecords(input.resource.threadId, [])
-              .pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new AssetWorkspaceContextResolutionError({
-                      resource: input.resource,
-                      cause,
-                    }),
-                ),
-              );
-            const project = yield* projectService.getById(thread.thread.projectId).pipe(
+            const workspaceRoot = yield* resolveThreadRoot(input.resource.threadId).pipe(
               Effect.mapError(
                 (cause) =>
-                  new AssetWorkspaceContextResolutionError({
-                    resource: input.resource,
-                    cause,
-                  }),
+                  new AssetWorkspaceContextResolutionError({ resource: input.resource, cause }),
               ),
             );
-            if (Option.isNone(project)) {
-              return yield* new AssetWorkspaceContextNotFoundError({
-                resource: input.resource,
-              });
-            }
-            return yield* issueAssetUrl({
-              resource: input.resource,
-              workspaceRoot: thread.thread.worktreePath ?? project.value.workspaceRoot,
-            });
+            if (!workspaceRoot)
+              return yield* new AssetWorkspaceContextNotFoundError({ resource: input.resource });
+            return yield* issueAssetUrl({ resource: input.resource, workspaceRoot });
           }),
         [WS_METHODS.assetsPersistChatAttachments]: (input) =>
           persistChatAttachments(input).pipe(Effect.map((attachments) => ({ attachments }))),

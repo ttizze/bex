@@ -13970,7 +13970,6 @@
   "44059d6218146185": "Open URL",
   "5161e30ce57d5771": "Use localhost for a server running on your computer.",
   "7b0aa21dde485b57": "Open",
-  "269f08fbbcdb3dcf": "Paste a plugin manifest. The same ID updates an existing plugin.",
   "f58a9ae3214613eb": "Enter a path relative to this project.",
   "da50ff91e66da8c8": "Pins are shared across paired devices.",
   "a6d1ebb4cc28976f": "Install or update",
@@ -13981,5 +13980,15 @@
   "e31fe3b76c386aef": "Install plugin",
   "461243bd0c804d8e": "Manage plugins",
   "deac3ea8d60804a3": "Disable",
-  "4a28b56ab348075e": "Enable"
+  "4a28b56ab348075e": "Enable",
+  "aac73d0b8603cd1d": "Paste TSX or a JSON manifest. The same ID updates an existing plugin. Code and state are shared across paired devices.",
+  "1adf05e55b7c22fa": "Plugin manifest",
+  "e8f017dc4faf4b86": "Try Clip Studio",
+  "be2976fb925bbc36": ["Saved ", ["path"]],
+  "736bfc6bbf319f01": "Install FFmpeg on the host to export clips.",
+  "7f390fd989960a4a": "Export failed. Check the video and selected range.",
+  "e08a045c583268a4": "Exporting…",
+  "e9834d40ba3eca62": "Export MP4",
+  "10f389a44d3c65f2": "Unable to update plugin",
+  "16e993ce6db5bdc0": "Plugin unavailable"
 }

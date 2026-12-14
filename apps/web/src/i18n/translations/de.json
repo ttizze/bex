@@ -23542,10 +23542,20 @@
   "44059d6218146185": "URL öffnen",
   "84ed9d16e00b99fa": "Arbeitsbereich-Plugins",
   "646554f8e6058fca": "Öffne eine Seite rechts oder hefte ihre URL für dieses Projekt an.",
-  "94ea033a97907cf3": "Füge ein Plugin-Manifest ein. Dieselbe ID aktualisiert ein vorhandenes Plugin. Angeheftete Elemente werden auf gekoppelten Geräten geteilt.",
   "1adf05e55b7c22fa": "Plugin-Manifest",
   "a6d1ebb4cc28976f": "Installieren oder aktualisieren",
   "7b0aa21dde485b57": "Öffnen",
   "c6d3781ad96839dc": "Beispiel verwenden",
-  "54957581072b6b91": "URL anheften"
+  "54957581072b6b91": "URL anheften",
+  "be2976fb925bbc36": ["Gespeichert: ", ["path"]],
+  "736bfc6bbf319f01": "Installiere FFmpeg auf dem Host, um Clips zu exportieren.",
+  "7f390fd989960a4a": "Export fehlgeschlagen. Prüfe Video und Zeitbereich.",
+  "e08a045c583268a4": "Export läuft…",
+  "e9834d40ba3eca62": "MP4 exportieren",
+  "10f389a44d3c65f2": "Plugin konnte nicht aktualisiert werden",
+  "16e993ce6db5bdc0": "Plugin nicht verfügbar",
+  "7ebec178f9461ad5": "Plugin nicht verfügbar",
+  "e321d312eb7386a8": "Anwenden",
+  "aac73d0b8603cd1d": "Füge TSX oder ein JSON-Manifest ein. Dieselbe ID aktualisiert das bestehende Plugin. Code und Zustand werden auf gekoppelten Geräten geteilt.",
+  "a249b8254bd3679d": "Clip Studio ausprobieren"
 }

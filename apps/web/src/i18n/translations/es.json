@@ -23471,10 +23471,20 @@
   "44059d6218146185": "Abrir URL",
   "84ed9d16e00b99fa": "Complementos del espacio de trabajo",
   "646554f8e6058fca": "Abre una página en el panel derecho o fija su URL para este proyecto.",
-  "94ea033a97907cf3": "Pega un manifiesto de complemento. Si el ID coincide, se actualiza el complemento existente. Los elementos fijados se comparten entre dispositivos vinculados.",
   "1adf05e55b7c22fa": "Manifiesto del complemento",
   "a6d1ebb4cc28976f": "Instalar o actualizar",
   "7b0aa21dde485b57": "Abrir",
   "c6d3781ad96839dc": "Usar ejemplo",
-  "54957581072b6b91": "Fijar URL"
+  "54957581072b6b91": "Fijar URL",
+  "be2976fb925bbc36": ["Se guardó ", ["path"]],
+  "736bfc6bbf319f01": "Instala FFmpeg en el host para exportar clips.",
+  "7f390fd989960a4a": "No se pudo exportar. Comprueba el vídeo y el intervalo seleccionado.",
+  "e08a045c583268a4": "Exportando…",
+  "e9834d40ba3eca62": "Exportar MP4",
+  "10f389a44d3c65f2": "No se pudo actualizar el complemento",
+  "16e993ce6db5bdc0": "Complemento no disponible",
+  "7ebec178f9461ad5": "Complemento no disponible",
+  "e321d312eb7386a8": "Aplicar",
+  "aac73d0b8603cd1d": "Pega TSX o un manifiesto JSON. Usa el mismo ID para actualizar un complemento. El código y el estado se comparten entre los dispositivos vinculados.",
+  "a249b8254bd3679d": "Probar Clip Studio"
 }

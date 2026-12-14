@@ -23480,10 +23480,20 @@
   "44059d6218146185": "Abrir URL",
   "84ed9d16e00b99fa": "Plugins do espaço de trabalho",
   "646554f8e6058fca": "Abra uma página no painel direito ou fixe a URL para este projeto.",
-  "94ea033a97907cf3": "Cole um manifesto de plugin. O mesmo ID atualiza um plugin existente. Os itens fixados são compartilhados entre dispositivos pareados.",
   "1adf05e55b7c22fa": "Manifesto do plugin",
   "a6d1ebb4cc28976f": "Instalar ou atualizar",
   "7b0aa21dde485b57": "Abrir",
   "c6d3781ad96839dc": "Usar exemplo",
-  "54957581072b6b91": "Fixar URL"
+  "54957581072b6b91": "Fixar URL",
+  "be2976fb925bbc36": ["Arquivo salvo: ", ["path"]],
+  "736bfc6bbf319f01": "Instale o FFmpeg no host para exportar clipes.",
+  "7f390fd989960a4a": "Falha ao exportar. Verifique o vídeo e o intervalo selecionado.",
+  "e08a045c583268a4": "Exportando…",
+  "e9834d40ba3eca62": "Exportar MP4",
+  "10f389a44d3c65f2": "Não foi possível atualizar o plugin",
+  "16e993ce6db5bdc0": "Plugin indisponível",
+  "7ebec178f9461ad5": "Plugin indisponível",
+  "e321d312eb7386a8": "Aplicar",
+  "aac73d0b8603cd1d": "Cole TSX ou um manifesto JSON. Use o mesmo ID para atualizar um plugin. O código e o estado são compartilhados entre dispositivos pareados.",
+  "a249b8254bd3679d": "Experimentar o Clip Studio"
 }

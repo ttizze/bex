@@ -14203,7 +14203,6 @@
   "44059d6218146185": "Abrir URL",
   "5161e30ce57d5771": "Usa localhost para un servidor que se ejecuta en tu ordenador.",
   "7b0aa21dde485b57": "Abrir",
-  "269f08fbbcdb3dcf": "Pega un manifiesto de complemento. Si el ID coincide, se actualiza el complemento existente.",
   "f58a9ae3214613eb": "Introduce una ruta relativa a este proyecto.",
   "da50ff91e66da8c8": "Los elementos fijados se comparten entre dispositivos vinculados.",
   "a6d1ebb4cc28976f": "Instalar o actualizar",
@@ -14214,5 +14213,15 @@
   "e31fe3b76c386aef": "Instalar complemento",
   "461243bd0c804d8e": "Gestionar complementos",
   "deac3ea8d60804a3": "Desactivar",
-  "4a28b56ab348075e": "Activar"
+  "4a28b56ab348075e": "Activar",
+  "aac73d0b8603cd1d": "Pega TSX o un manifiesto JSON. Usa el mismo ID para actualizar un complemento. El código y el estado se comparten entre los dispositivos vinculados.",
+  "1adf05e55b7c22fa": "Manifiesto del complemento",
+  "e8f017dc4faf4b86": "Probar Clip Studio",
+  "be2976fb925bbc36": ["Se guardó ", ["path"]],
+  "736bfc6bbf319f01": "Instala FFmpeg en el host para exportar clips.",
+  "7f390fd989960a4a": "No se pudo exportar. Comprueba el vídeo y el intervalo seleccionado.",
+  "e08a045c583268a4": "Exportando…",
+  "e9834d40ba3eca62": "Exportar MP4",
+  "10f389a44d3c65f2": "No se pudo actualizar el complemento",
+  "16e993ce6db5bdc0": "Complemento no disponible"
 }

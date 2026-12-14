@@ -1,6 +1,12 @@
 import {
   applyServerSettingsWirePatch,
   AuthSettingsWriteScope,
+  AuthFilesystemReadScope,
+  AuthFilesystemWriteScope,
+  clientRpcRequiredScopes,
+  WS_METHODS,
+  ThreadId,
+  WorkspaceClip,
   DEFAULT_SERVER_SETTINGS,
   diffServerSettingsWire,
   ProjectId,
@@ -12,6 +18,8 @@ import * as Schema from "effect/Schema";
 import { expect, it } from "vite-plus/test";
 import {
   exampleWorkspacePlugin,
+  studioExample,
+  workspacePluginSource,
   projectPlugins,
   workspaceBrowserUrl,
   workspaceInstallation,
@@ -60,7 +68,41 @@ it("normalizes browser input and re-enables a quick pin without duplicating it",
   ).toEqual({ projectId: project, id: "pin", enabled: true });
 });
 
-it("rejects executable content, malformed manifests, credentials and unsafe paths", () => {
+it("round trips the editable TSX source and requires a valid placement and ID", () => {
+  const paste = (source: string) =>
+    workspaceInstallation(project, "plugin", source, [], () => "unused");
+  const change = paste(studioExample);
+  if (!change || !("install" in change)) throw Error("Missing clip studio");
+  expect(change.install.program?.placement).toBe("panel");
+  expect(workspacePluginSource({ ...change.install, enabled: true, data: "{}", revision: 1 })).toBe(
+    studioExample,
+  );
+  expect(paste("// @t3 other plugin Test\nexport default ()=> <stack/>")).toBeNull();
+  expect(paste("// @t3 sidebar ../outside Test\nexport default ()=> <stack/>")).toBeNull();
+  expect(paste(studioExample + "x".repeat(65536))).toBeNull();
+});
+
+it("requires both file scopes and a finite, forward range inside a local video", () => {
+  const clip = { threadId: ThreadId.make("test"), path: "shot/test.MOV", start: 0.1, end: 4 };
+  const decode = Schema.decodeUnknownSync(WorkspaceClip);
+  expect(decode(clip)).toEqual(clip);
+  expect(clientRpcRequiredScopes(WS_METHODS.workspaceExportClip, clip)).toEqual([
+    AuthFilesystemReadScope,
+    AuthFilesystemWriteScope,
+  ]);
+  for (const override of [
+    { end: 0.1 },
+    { start: -1 },
+    { end: Infinity },
+    { path: "../video.mp4" },
+    { path: "~/file.mp4" },
+    { path: "input.txt" },
+  ]) {
+    expect(() => decode({ ...clip, ...override })).toThrow();
+  }
+});
+
+it("rejects scripts on pins, malformed manifests, credentials and unsafe paths", () => {
   for (const url of [
     "javascript:alert(1)",
     "data:text/html,x",

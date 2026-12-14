@@ -23579,10 +23579,20 @@
   "44059d6218146185": "Ouvrir une URL",
   "84ed9d16e00b99fa": "Plugins de l’espace de travail",
   "646554f8e6058fca": "Ouvrez une page à droite ou épinglez son URL pour ce projet.",
-  "94ea033a97907cf3": "Collez un manifeste de plugin. Le même identifiant met à jour un plugin existant. Les éléments épinglés sont partagés entre les appareils associés.",
   "1adf05e55b7c22fa": "Manifeste du plugin",
   "a6d1ebb4cc28976f": "Installer ou mettre à jour",
   "7b0aa21dde485b57": "Ouvrir",
   "c6d3781ad96839dc": "Utiliser l’exemple",
-  "54957581072b6b91": "Épingler une URL"
+  "54957581072b6b91": "Épingler une URL",
+  "be2976fb925bbc36": ["Fichier enregistré : ", ["path"]],
+  "736bfc6bbf319f01": "Installez FFmpeg sur l’hôte pour exporter des extraits.",
+  "7f390fd989960a4a": "Échec de l’exportation. Vérifiez la vidéo et la plage sélectionnée.",
+  "e08a045c583268a4": "Exportation…",
+  "e9834d40ba3eca62": "Exporter en MP4",
+  "10f389a44d3c65f2": "Impossible de mettre à jour le module",
+  "16e993ce6db5bdc0": "Module indisponible",
+  "7ebec178f9461ad5": "Module indisponible",
+  "e321d312eb7386a8": "Appliquer",
+  "aac73d0b8603cd1d": "Collez du TSX ou un manifeste JSON. Utilisez le même identifiant pour mettre à jour un module. Le code et l’état sont partagés entre les appareils associés.",
+  "a249b8254bd3679d": "Essayer Clip Studio"
 }

@@ -5,6 +5,12 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
+import {
+  WorkspaceClip,
+  WorkspaceView,
+  WorkspaceEvent,
+  WorkspaceViewInput,
+} from "./workspacePlugins.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -656,6 +662,9 @@ export const WS_METHODS = {
   peerLinksPairClient: "peerLinks.pairClient",
   peerLinksPairLink: "peerLinks.pairLink",
   serverGetSettings: "server.getSettings",
+  workspaceExportClip: "workspace.exportClip",
+  workspacePluginView: "workspace.pluginView",
+  workspacePluginEvent: "workspace.pluginEvent",
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
   serverCheckSecretSource: "server.checkSecretSource",
@@ -1158,6 +1167,26 @@ const WsPeerLinksAnswerRequestRpc = Rpc.make(WS_METHODS.peerLinksAnswerRequest, 
 const WsServerGetSettingsRpc = Rpc.make(WS_METHODS.serverGetSettings, {
   payload: Schema.Struct({}),
   success: ServerSettings,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
+const WsWorkspaceExportClipRpc = Rpc.make(WS_METHODS.workspaceExportClip, {
+  payload: WorkspaceClip,
+  success: Schema.Union([
+    Schema.Struct({ path: Schema.String }),
+    Schema.Struct({ error: Schema.Literals(["source", "ffmpeg", "export"]) }),
+  ]),
+  error: EnvironmentAuthorizationError,
+});
+
+const WsWorkspacePluginViewRpc = Rpc.make(WS_METHODS.workspacePluginView, {
+  payload: WorkspaceViewInput,
+  success: WorkspaceView,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+const WsWorkspacePluginEventRpc = Rpc.make(WS_METHODS.workspacePluginEvent, {
+  payload: WorkspaceEvent,
+  success: WorkspaceView,
   error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
 });
 
@@ -2754,6 +2783,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetDatabaseStorageRpc,
   WsServerGetSettingsRpc,
   WsServerReclaimDatabaseSpaceRpc,
+  WsWorkspaceExportClipRpc,
+  WsWorkspacePluginViewRpc,
+  WsWorkspacePluginEventRpc,
   WsServerUpdateSettingsRpc,
   WsPeerLinksListRpc,
   WsPeerLinksNamesRpc,

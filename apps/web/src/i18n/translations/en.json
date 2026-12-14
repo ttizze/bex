@@ -23167,10 +23167,20 @@
   "44059d6218146185": "Open URL",
   "84ed9d16e00b99fa": "Workspace plugins",
   "646554f8e6058fca": "Open a page in the right panel or pin its URL for this project.",
-  "94ea033a97907cf3": "Paste a plugin manifest. The same ID updates an existing plugin. Pins are shared across paired devices.",
   "1adf05e55b7c22fa": "Plugin manifest",
   "a6d1ebb4cc28976f": "Install or update",
   "7b0aa21dde485b57": "Open",
   "c6d3781ad96839dc": "Use example",
-  "54957581072b6b91": "Pin URL"
+  "54957581072b6b91": "Pin URL",
+  "be2976fb925bbc36": ["Saved ", ["path"]],
+  "736bfc6bbf319f01": "Install FFmpeg on the host to export clips.",
+  "7f390fd989960a4a": "Export failed. Check the video and selected range.",
+  "e08a045c583268a4": "Exporting…",
+  "e9834d40ba3eca62": "Export MP4",
+  "10f389a44d3c65f2": "Unable to update plugin",
+  "16e993ce6db5bdc0": "Plugin unavailable",
+  "7ebec178f9461ad5": "Plugin unavailable",
+  "e321d312eb7386a8": "Apply",
+  "aac73d0b8603cd1d": "Paste TSX or a JSON manifest. The same ID updates an existing plugin. Code and state are shared across paired devices.",
+  "a249b8254bd3679d": "Try Clip Studio"
 }

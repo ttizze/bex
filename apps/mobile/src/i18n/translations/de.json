@@ -14240,7 +14240,6 @@
   "44059d6218146185": "URL öffnen",
   "5161e30ce57d5771": "Verwende localhost für einen Server auf deinem Computer.",
   "7b0aa21dde485b57": "Öffnen",
-  "269f08fbbcdb3dcf": "Füge ein Plugin-Manifest ein. Dieselbe ID aktualisiert ein vorhandenes Plugin.",
   "f58a9ae3214613eb": "Gib einen Pfad relativ zu diesem Projekt ein.",
   "da50ff91e66da8c8": "Angeheftete Elemente werden auf gekoppelten Geräten geteilt.",
   "a6d1ebb4cc28976f": "Installieren oder aktualisieren",
@@ -14251,5 +14250,15 @@
   "e31fe3b76c386aef": "Plugin installieren",
   "461243bd0c804d8e": "Plugins verwalten",
   "deac3ea8d60804a3": "Deaktivieren",
-  "4a28b56ab348075e": "Aktivieren"
+  "4a28b56ab348075e": "Aktivieren",
+  "aac73d0b8603cd1d": "Füge TSX oder ein JSON-Manifest ein. Dieselbe ID aktualisiert das bestehende Plugin. Code und Zustand werden auf gekoppelten Geräten geteilt.",
+  "1adf05e55b7c22fa": "Plugin-Manifest",
+  "e8f017dc4faf4b86": "Clip Studio ausprobieren",
+  "be2976fb925bbc36": ["Gespeichert: ", ["path"]],
+  "736bfc6bbf319f01": "Installiere FFmpeg auf dem Host, um Clips zu exportieren.",
+  "7f390fd989960a4a": "Export fehlgeschlagen. Prüfe Video und Zeitbereich.",
+  "e08a045c583268a4": "Export läuft…",
+  "e9834d40ba3eca62": "MP4 exportieren",
+  "10f389a44d3c65f2": "Plugin konnte nicht aktualisiert werden",
+  "16e993ce6db5bdc0": "Plugin nicht verfügbar"
 }

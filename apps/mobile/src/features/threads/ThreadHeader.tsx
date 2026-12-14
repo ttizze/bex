@@ -22,6 +22,8 @@ import {
 } from "../../state/session";
 import { useNowAfter } from "../../lib/clock";
 import { useThreadListActions } from "../home/useThreadListActions";
+import { projectPlugins } from "@t3tools/client-runtime/workspace-plugins";
+import { PluginSheet, InstallPluginSheet } from "./PluginSheet";
 import { useWorkspacePluginMenu } from "./useWorkspacePluginMenu";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
 import { useThreadListNow } from "./use-thread-list-now";
@@ -154,7 +156,24 @@ export function ThreadHeader(props: {
     gitMenu && props.activityMenu
       ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }
       : (gitMenu ?? props.activityMenu);
+  const [activePlugin, setActivePlugin] = useState<{
+    threadId: string;
+    id: string | null;
+    source?: string;
+  } | null>(null);
+  const selected = props.thread && props.thread.id === activePlugin?.threadId ? activePlugin : null;
+  const plugins = props.thread
+    ? projectPlugins(serverConfig?.settings, props.thread.projectId)
+    : [];
+  const plugin = plugins.find((p) => p.id === selected?.id && p.enabled && p.program);
+  const openPlugin = (id: string) => {
+    if (props.thread) setActivePlugin({ threadId: props.thread.id, id });
+  };
   const workspaceMenu = useWorkspacePluginMenu({
+    onOpenPlugin: openPlugin,
+    onInstall: (source) => {
+      if (props.thread) setActivePlugin({ threadId: props.thread.id, id: null, source });
+    },
     environmentId,
     thread: props.draft ? undefined : props.thread,
     config: serverConfig,
@@ -185,6 +204,35 @@ export function ThreadHeader(props: {
       hideBottomBorder
     />
   );
+  if (selected && props.thread) {
+    const close = () => setActivePlugin(null);
+    const { projectId, id: threadId } = props.thread;
+    if (selected.id === null)
+      return (
+        <>
+          {bar}
+          <InstallPluginSheet
+            environmentId={environmentId}
+            projectId={projectId}
+            plugins={plugins}
+            initial={selected.source ?? ""}
+            onClose={close}
+          />
+        </>
+      );
+    if (plugin)
+      return (
+        <>
+          {bar}
+          <PluginSheet
+            threadRef={{ environmentId, threadId }}
+            projectId={projectId}
+            plugin={plugin}
+            onClose={close}
+          />
+        </>
+      );
+  }
   if (!thread || !customFor || customFor !== snoozeKey) return bar;
   return (
     <>

@@ -25154,10 +25154,20 @@
   "44059d6218146185": "Otwórz adres URL",
   "84ed9d16e00b99fa": "Wtyczki obszaru roboczego",
   "646554f8e6058fca": "Otwórz stronę w prawym panelu lub przypnij jej adres URL do projektu.",
-  "94ea033a97907cf3": "Wklej manifest wtyczki. Ten sam identyfikator zaktualizuje istniejącą wtyczkę. Przypięte elementy są wspólne dla sparowanych urządzeń.",
   "1adf05e55b7c22fa": "Manifest wtyczki",
   "a6d1ebb4cc28976f": "Zainstaluj lub zaktualizuj",
   "7b0aa21dde485b57": "Otwórz",
   "c6d3781ad96839dc": "Użyj przykładu",
-  "54957581072b6b91": "Przypnij adres URL"
+  "54957581072b6b91": "Przypnij adres URL",
+  "be2976fb925bbc36": ["Zapisano ", ["path"]],
+  "736bfc6bbf319f01": "Zainstaluj FFmpeg na hoście, aby eksportować klipy.",
+  "7f390fd989960a4a": "Eksport nie powiódł się. Sprawdź wideo i wybrany zakres.",
+  "e08a045c583268a4": "Eksportowanie…",
+  "e9834d40ba3eca62": "Eksportuj MP4",
+  "10f389a44d3c65f2": "Nie udało się zaktualizować wtyczki",
+  "16e993ce6db5bdc0": "Wtyczka niedostępna",
+  "7ebec178f9461ad5": "Wtyczka niedostępna",
+  "e321d312eb7386a8": "Zastosuj",
+  "aac73d0b8603cd1d": "Wklej TSX lub manifest JSON. Ten sam identyfikator aktualizuje istniejącą wtyczkę. Kod i stan są współdzielone między sparowanymi urządzeniami.",
+  "a249b8254bd3679d": "Wypróbuj Clip Studio"
 }

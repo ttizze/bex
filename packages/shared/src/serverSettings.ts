@@ -407,12 +407,23 @@ function changeWorkspacePlugin(
   const plugins = new Map(projects.get(projectId)?.map((plugin) => [plugin.id, plugin]));
   if ("install" in change) {
     const { id } = change.install;
-    plugins.set(id, { ...change.install, enabled: plugins.get(id)?.enabled ?? true });
+    const previous = plugins.get(id);
+    plugins.set(id, {
+      ...change.install,
+      enabled: previous?.enabled ?? true,
+      ...(change.install.program
+        ? { revision: (previous?.revision ?? 0) + 1, data: previous?.data ?? "{}" }
+        : {}),
+    });
   } else if ("remove" in change) {
     plugins.delete(change.remove);
   } else {
     const plugin = plugins.get(change.id);
-    if (plugin) plugins.set(change.id, { ...plugin, enabled: change.enabled });
+    if ("data" in change) {
+      if (plugin?.program && plugin.enabled && plugin.revision === change.revision) {
+        plugins.set(change.id, { ...plugin, data: change.data, revision: change.revision + 1 });
+      }
+    } else if (plugin) plugins.set(change.id, { ...plugin, enabled: change.enabled });
   }
   if (plugins.size === 0) projects.delete(projectId);
   else projects.set(projectId, [...plugins.values()]);

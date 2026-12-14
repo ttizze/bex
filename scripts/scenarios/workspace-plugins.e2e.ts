@@ -71,3 +71,57 @@ test(
     }
   },
 );
+
+test(
+  "A TSX plugin shares edits between threads and accepts source updates",
+  WEB,
+  async ({ t3, screen, app }) => {
+    const project = await t3.project("clips");
+    const first = await t3.thread({ project, title: "Clips", messages: ["First"] });
+    const next = await t3.thread({ project, title: "Titles", messages: ["Second"] });
+    await t3.open(first);
+    const button = (name: string) => screen.getByRole("button", name, { exact: true });
+    const source = screen.getByRole("textbox", "Plugin manifest");
+    const program = `// @t3 sidebar cuts Take notes
+export default function Notes({state,setState}) {
+  return <card style={{gap: 10, borderRadius: 16}}>
+    <title style={{color: "#0A806A"}}>Take notes</title>
+    <field label="Scene name" value={state.name ?? ""} onSubmit={name=>setState({name})} />
+    <button onPress={()=>setState({take:(state.take ?? 0)+1})}>{state.name || "Intro"} · Take {state.take ?? 0}</button>
+    <file path="README.md">Script</file>
+  </card>
+}`;
+    await button("Workspace plugins").tap();
+    await source.fill(program);
+    await button("Install or update").tap();
+    await expect(button("Intro · Take 0")).toBeVisible();
+    await screen.getByRole("textbox", "Scene name").fill("Garden");
+    await button("Apply").tap();
+    await button("Garden · Take 0").tap();
+    await expect(button("Garden · Take 1")).toBeVisible();
+    await t3.open(next);
+    await expect(button("Garden · Take 1")).toBeVisible();
+    await button("Workspace plugins").tap();
+    await button("Edit Take notes").tap();
+    await source.fill(program.replace("· Take", "· Shot"));
+    await button("Install or update").tap();
+    await expect(button("Garden · Shot 1")).toBeVisible();
+    await button("Script").tap();
+    await expect(button("Close README.md")).toBeVisible();
+    await app.screenshot("sidebar-tsx");
+    await button("Workspace plugins").tap();
+    await button("Try Clip Studio").tap();
+    await button("Install or update").tap();
+    await button("Clip Studio").tap();
+    await expect(screen.getByText("Duration · 5.0 s")).toBeVisible();
+    const start = screen.getByRole("textbox", "IN (s)");
+    await start.fill("1.0");
+    await start.press("Enter");
+    await expect(screen.getByText("Duration · 4.0 s")).toBeVisible();
+    await expect(button("Close Clip Studio")).toBeVisible();
+    await app.screenshot("studio");
+    await button("Close Clip Studio").tap();
+    await button("Clip Studio").tap();
+    await expect(screen.getByText("Duration · 4.0 s")).toBeVisible();
+  },
+);

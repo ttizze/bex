@@ -23,6 +23,7 @@ import {
 } from "@t3tools/client-runtime/thread-pull-requests";
 import type {
   ContextMenuItem,
+  InstalledWorkspacePlugin,
   EnvironmentId,
   IssueTrackerKind,
   PreviewSessionSnapshot,
@@ -65,6 +66,7 @@ import {
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
+  PuzzleIcon,
 } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -156,6 +158,7 @@ export interface RightPanelTabsProps {
   layoutControls?: ReactNode;
   selectionScope?: string | null;
   surfaces: readonly RightPanelSurface[];
+  plugins?: readonly InstalledWorkspacePlugin[];
   environmentId: EnvironmentId | null;
   activeSurfaceId: string | null;
   pendingSurfaceIds: ReadonlySet<string>;
@@ -664,11 +667,14 @@ function surfaceTitle(
   surface: RightPanelSurface,
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
   terminalLabelsById: ReadonlyMap<string, string>,
+  plugins: RightPanelTabsProps["plugins"],
   resolve: MessageResolver = m,
 ): string {
   switch (surface.kind) {
     case "diff":
       return resolve(msg("Diff"));
+    case "plugin":
+      return plugins?.find((plugin) => plugin.id === surface.pluginId)?.name ?? surface.pluginId;
     case "files":
       return resolve(msg("Files"));
     case "file":
@@ -765,6 +771,8 @@ function SurfaceIcon({
       return <PreviewFavicon capturedUrl={previewCapturedUrl} url={previewUrl} />;
     case "diff":
       return <FileDiff className="size-3 shrink-0" />;
+    case "plugin":
+      return <PuzzleIcon className="size-3 shrink-0" />;
     case "files":
       return <Files className="size-3 shrink-0" />;
     case "file":
@@ -1729,6 +1737,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                 focusedSurface,
                 props.previewSessions,
                 props.terminalLabelsById,
+                props.plugins,
                 messages,
               ),
             }}`
@@ -1808,6 +1817,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         surface,
                         props.previewSessions,
                         props.terminalLabelsById,
+                        props.plugins,
                         messages,
                       )}
                       audio={tabAudioState(
