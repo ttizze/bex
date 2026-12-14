@@ -83,28 +83,45 @@ test(
     const button = (name: string) => screen.getByRole("button", name, { exact: true });
     const source = screen.getByRole("textbox", "Plugin manifest");
     const program = `// @t3 sidebar cuts Take notes
+import { useState, useEffect } from "react";
+import { Field, File } from "@t3/plugin";
+function useTakes() {
+  const [n,setN]=useState(0);
+  useEffect(()=>{setN(1)},[]);
+  return [n,()=>setN(v=>v+1)];
+}
 export default function Notes({state,setState}) {
-  return <card style={{gap: 10, borderRadius: 16}}>
-    <title style={{color: "#0A806A"}}>Take notes</title>
-    <field label="Scene name" value={state.name ?? ""} onSubmit={name=>setState({name})} />
-    <button onPress={()=>setState({take:(state.take ?? 0)+1})}>{state.name || "Intro"} · Take {state.take ?? 0}</button>
-    <file path="README.md">Script</file>
-  </card>
+  const [n,bump]=useTakes();
+  return <section style={{display:"grid",gap:10, padding:10}}>
+    <h3 style={{color: "#0A806A"}}>Take notes</h3>
+    <Field label="Scene name" value={state.name ?? ""} onSubmit={name=>setState({name})} />
+    <button onClick={bump}>Local {n}</button>
+    <button onClick={()=>setState({take:(state.take ?? 0)+1})}>{state.name || "Intro"} · Take {state.take ?? 0}</button>
+    <File path="README.md" label="Script"/>
+  </section>
 }`;
     await button("Workspace plugins").tap();
     await source.fill(program);
     await button("Install or update").tap();
+    await expect(button("Intro · Take 0")).toBeHidden();
+    await button("Run trusted code").tap();
+    await button("Local 1").tap();
+    await expect(button("Local 2")).toBeVisible();
     await expect(button("Intro · Take 0")).toBeVisible();
     await screen.getByRole("textbox", "Scene name").fill("Garden");
     await button("Apply").tap();
     await button("Garden · Take 0").tap();
     await expect(button("Garden · Take 1")).toBeVisible();
+    await expect(button("Local 2")).toBeVisible();
     await t3.open(next);
+    await button("Run trusted code").tap();
     await expect(button("Garden · Take 1")).toBeVisible();
     await button("Workspace plugins").tap();
     await button("Edit Take notes").tap();
     await source.fill(program.replace("· Take", "· Shot"));
     await button("Install or update").tap();
+    await expect(button("Garden · Shot 1")).toBeHidden();
+    await button("Run trusted code").tap();
     await expect(button("Garden · Shot 1")).toBeVisible();
     await button("Script").tap();
     await expect(button("Close README.md")).toBeVisible();
@@ -113,6 +130,7 @@ export default function Notes({state,setState}) {
     await button("Try Clip Studio").tap();
     await button("Install or update").tap();
     await button("Clip Studio").tap();
+    await button("Run trusted code").tap();
     await expect(screen.getByText("Duration · 5.0 s")).toBeVisible();
     const start = screen.getByRole("textbox", "IN (s)");
     await start.fill("1.0");

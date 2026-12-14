@@ -1,5 +1,19 @@
-import { useAtomValue, useAtomRefresh } from "@effect/atom-react";
-import { projectPlugins, workspaceViewInput } from "@t3tools/client-runtime/workspace-plugins";
+import {
+  WorkspacePlugin,
+  loadPlugin,
+  usePluginHost,
+  validPluginItem,
+  validPluginClip,
+  type PluginVideo,
+  type PluginField,
+  type PluginButton,
+  type PluginLink,
+  type PluginBrowser,
+  type PluginCopy,
+  type PluginFactory,
+} from "@t3tools/client-runtime/workspace-plugin-react";
+import { useAtomValue } from "@effect/atom-react";
+import { projectPlugins } from "@t3tools/client-runtime/workspace-plugins";
 import {
   AuthFilesystemReadScope,
   AuthFilesystemWriteScope,
@@ -8,10 +22,9 @@ import {
   type InstalledWorkspacePlugin,
   type ProjectId,
   type ScopedThreadRef,
-  type WorkspaceNode,
 } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { openUrlInPreview } from "~/browser/openFileInPreview";
 import { usePreviewAvailable } from "~/browser/previewRuntime";
@@ -51,12 +64,12 @@ export function WorkspacePluginPanel({
   );
 }
 
-function Clip({
+function Preview({
   threadRef,
   node,
 }: {
   readonly threadRef: ScopedThreadRef;
-  readonly node: Extract<WorkspaceNode, { tag: "video" }>;
+  readonly node: PluginVideo;
 }) {
   const gt = useGT();
   const { environmentId, threadId } = threadRef;
@@ -128,184 +141,166 @@ function Clip({
   );
 }
 
-export function WorkspacePluginView({
-  threadRef,
-  plugin,
-  projectId,
-  onOpen,
-}: {
+function Video(node: PluginVideo) {
+  const { threadRef } = usePluginHost();
+  const canRead = useEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope);
+  if (!canRead || !validPluginClip({ ...node, threadId: threadRef.threadId })) return null;
+  return (
+    <Preview
+      key={JSON.stringify([node.path, node.start, node.end])}
+      threadRef={threadRef}
+      node={node}
+    />
+  );
+}
+
+function File({ path, label }: PluginLink) {
+  const { threadRef, onOpen } = usePluginHost();
+  const canRead = useEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope);
+  return (
+    <Button
+      variant="outline"
+      title={path}
+      disabled={!canRead || !validPluginItem({ type: "file", path })}
+      onClick={() => {
+        if (!readEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope)) return;
+        useRightPanelStore.getState().openFile(threadRef, path);
+        onOpen?.();
+      }}
+    >
+      {label ?? path}
+    </Button>
+  );
+}
+function Browser({ url, label }: PluginBrowser) {
+  const gt = useGT();
+  const { threadRef, onOpen } = usePluginHost();
+  const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
+  const allowed = useEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope);
+  const available = usePreviewAvailable(threadRef.environmentId);
+  const [error, setError] = useState(false);
+  return (
+    <>
+      <Button
+        variant="outline"
+        title={url}
+        disabled={!available || !allowed || !validPluginItem({ type: "browser", url })}
+        onClick={async () => {
+          if (!readEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope)) return;
+          const result = await openUrlInPreview({ threadRef, openPreview, url });
+          setError(result._tag === "Failure");
+          if (result._tag === "Success") onOpen?.();
+        }}
+      >
+        {label ?? url}
+      </Button>
+      {error && <span role="alert">{gt`Unable to open browser`}</span>}
+    </>
+  );
+}
+function Field({ label, value, onSubmit }: PluginField) {
+  return (
+    <form
+      className="flex min-w-0 items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(String(new FormData(event.currentTarget).get("value") ?? ""));
+      }}
+    >
+      <label className="min-w-0 flex-1 space-y-1 text-xs text-muted-foreground">
+        {label}
+        <Input name="value" key={value} defaultValue={value} />
+      </label>
+      <Button type="submit" variant="outline">
+        <T>Apply</T>
+      </Button>
+    </form>
+  );
+}
+function Action({ primary, onPress, label, disabled }: PluginButton) {
+  return (
+    <Button
+      variant={primary ? "default" : "outline"}
+      size="sm"
+      disabled={disabled}
+      onClick={onPress}
+    >
+      {label}
+    </Button>
+  );
+}
+function Copy({ value, label }: PluginCopy) {
+  return (
+    <Button variant="outline" onClick={() => void writeTextToClipboard(value)}>
+      {label}
+    </Button>
+  );
+}
+
+async function load(code: string) {
+  const [native, dom, client] = await Promise.all([
+    import("react-native-web"),
+    import("react-dom"),
+    import("react-dom/client"),
+  ]);
+  // Electron permits inline scripts but disables eval. Keep the factory on this
+  // temporary script and use the app's React instance for all package imports.
+  const script: HTMLScriptElement & { factory?: PluginFactory } = document.createElement("script");
+  script.textContent =
+    "document.currentScript.factory = function(require,module,exports){\n" + code + "\n};";
+  document.head.append(script);
+  script.remove();
+  if (!script.factory) throw Error("This page blocks plugin scripts");
+  return loadPlugin(script.factory, {
+    "react-native": native,
+    "react-dom": dom,
+    "react-dom/client": client,
+    "@t3/plugin": { Button: Action, Field, File, Browser, Copy, Video },
+  });
+}
+
+export function WorkspacePluginView(props: {
   readonly threadRef: ScopedThreadRef;
   readonly projectId: ProjectId;
   readonly plugin: InstalledWorkspacePlugin;
   readonly onOpen?: () => void;
 }) {
-  const gt = useGT();
-  const { environmentId } = threadRef;
-  const input = workspaceViewInput(projectId, plugin, "desktop");
-  const query = serverEnvironment.workspacePluginView({ environmentId, input });
-  const view = useAtomValue(query);
-  const refresh = useAtomRefresh(query);
-  const event = useAtomCommand(serverEnvironment.workspacePluginEvent, { reportFailure: false });
-  const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
-  const canEdit = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
-  const canRead = useEnvironmentScope(environmentId, AuthFilesystemReadScope);
-  const preview = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
-  const canPreview = usePreviewAvailable(environmentId) && preview;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const dispatch = async (action: number, value?: string) => {
-    if (busy || !canEdit) return;
-    setBusy(true);
-    setError("");
-    const result = await event({
-      environmentId,
-      input: { ...input, action, ...(value === undefined ? {} : { value }) },
-    });
-    setBusy(false);
-    if (result._tag === "Failure") setError(gt`Unable to update plugin`);
-    else if ("error" in result.value) setError(result.value.error);
-  };
-  const renderNode = (node: WorkspaceNode, key: string): ReactNode => {
-    switch (node.tag) {
-      case "row":
-      case "stack":
-      case "card":
-        return (
-          <div
-            key={key}
-            style={node.style}
-            className={
-              node.tag === "row"
-                ? "flex flex-wrap items-center gap-2"
-                : node.tag === "card"
-                  ? "flex min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3"
-                  : "flex min-w-0 flex-col gap-3"
-            }
-          >
-            {node.children.map((child, index) => renderNode(child, key + "." + index))}
-          </div>
-        );
-      case "title":
-        return (
-          <h3 key={key} style={node.style} className="text-lg font-semibold">
-            {node.label}
-          </h3>
-        );
-      case "caption":
-        return (
-          <p key={key} style={node.style} className="text-xs text-muted-foreground">
-            {node.label}
-          </p>
-        );
-      case "text":
-        return (
-          <p key={key} style={node.style} className="whitespace-pre-wrap text-sm">
-            {node.label}
-          </p>
-        );
-      case "button":
-        return (
-          <Button
-            key={key}
-            size="sm"
-            variant={node.primary ? "default" : "outline"}
-            disabled={busy || node.disabled || !canEdit}
-            onClick={() => void dispatch(node.action)}
-          >
-            {node.label}
-          </Button>
-        );
-      case "field":
-        return (
-          <form
-            key={key}
-            className="flex min-w-0 items-end gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void dispatch(node.action, String(new FormData(e.currentTarget).get("value") ?? ""));
-            }}
-          >
-            <label className="min-w-0 flex-1 space-y-1 text-xs text-muted-foreground">
-              {node.label}
-              <Input
-                name="value"
-                key={node.value}
-                maxLength={4096}
-                defaultValue={node.value}
-                disabled={!canEdit || busy}
-              />
-            </label>
-            <Button type="submit" disabled={busy || !canEdit} variant="outline">
-              <T>Apply</T>
-            </Button>
-          </form>
-        );
-      case "file":
-        return (
-          <Button
-            key={key}
-            variant="outline"
-            disabled={!canRead}
-            title={node.path}
-            onClick={() => {
-              if (!readEnvironmentScope(environmentId, AuthFilesystemReadScope)) return;
-              useRightPanelStore.getState().openFile(threadRef, node.path);
-              onOpen?.();
-            }}
-          >
-            {node.label}
-          </Button>
-        );
-      case "browser":
-        return (
-          <Button
-            key={key}
-            variant="outline"
-            disabled={!canPreview || busy}
-            title={node.url}
-            onClick={async () => {
-              if (!readEnvironmentScope(environmentId, AuthPreviewOperateScope)) return;
-              setBusy(true);
-              const result = await openUrlInPreview({ threadRef, openPreview, url: node.url });
-              setBusy(false);
-              if (result._tag === "Failure") setError(gt`Unable to open browser`);
-              else onOpen?.();
-            }}
-          >
-            {node.label}
-          </Button>
-        );
-      case "copy":
-        return (
-          <Button key={key} variant="outline" onClick={() => void writeTextToClipboard(node.value)}>
-            {node.label}
-          </Button>
-        );
-      case "video":
-        return canRead ? (
-          <Clip key={key + node.path + node.start} node={node} threadRef={threadRef} />
-        ) : null;
-    }
-  };
-  if (view._tag === "Initial") return <T>Loading…</T>;
-  const display = view._tag === "Failure" ? { error: gt`Plugin unavailable` } : view.value;
-  if ("error" in display)
-    return (
-      <div className="space-y-2 text-sm">
-        <p>{display.error}</p>
-        <Button variant="outline" onClick={refresh}>
-          <T>Retry</T>
-        </Button>
-      </div>
-    );
+  const compile = useAtomCommand(serverEnvironment.workspaceBundle, { reportFailure: false });
+  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const allowed = useEnvironmentScope(props.threadRef.environmentId, AuthSettingsWriteScope);
+  if (!allowed) return <T>Plugin unavailable</T>;
   return (
-    <div className="space-y-3 wrap-anywhere">
-      {renderNode(display.root, "root")}
-      {error && (
-        <p role="alert" className="text-sm text-destructive-foreground">
-          {error}
-        </p>
+    <WorkspacePlugin
+      {...props}
+      compile={compile}
+      save={save}
+      platform="desktop"
+      load={load}
+      renderReview={({ source, busy, error, run }) => (
+        <div className="my-2 space-y-2 rounded-xl border border-border p-3 text-xs wrap-anywhere">
+          <strong>{props.plugin.name}</strong>
+          <p className="text-muted-foreground">
+            <T>
+              Only run code you trust. This plugin and its packages can access this app and your
+              connected environments.
+            </T>
+          </p>
+          <details>
+            <summary className="cursor-pointer">
+              <T>Review source</T>
+            </summary>
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap">{source}</pre>
+          </details>
+          {error && (
+            <p role="alert" className="text-destructive-foreground">
+              {error}
+            </p>
+          )}
+          <Button size="sm" variant="outline" onClick={run} disabled={busy}>
+            {busy ? <T>Loading…</T> : <T>Run trusted code</T>}
+          </Button>
+        </div>
       )}
-    </div>
+    />
   );
 }

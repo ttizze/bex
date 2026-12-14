@@ -5,6 +5,8 @@ const CLI_RUNTIME_EXTERNAL_PREFIXES = [
   "@cursor/sdk",
   // Playwright reads package.json and browsers.json beside its runtime modules.
   "playwright-core",
+  // esbuild-wasm reads esbuild.wasm from its installed package at runtime.
+  "esbuild-wasm",
   "node-pty",
   "ffi-rs",
   "@yuuang/",

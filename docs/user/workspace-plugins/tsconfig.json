@@ -1,11 +1,17 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
-    "types": [],
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
     "strict": true,
-    "jsx": "preserve",
-    "noEmit": true
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "react": ["../../../apps/mobile/node_modules/@types/react"],
+      "react/*": ["../../../apps/mobile/node_modules/@types/react/*"],
+      "react-native": ["../../../apps/mobile/node_modules/react-native/types_generated/index.d.ts"]
+    }
   },
   "include": ["*.tsx", "t3.d.ts"]
 }

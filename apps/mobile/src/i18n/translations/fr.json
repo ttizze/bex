@@ -14267,6 +14267,8 @@
   "7f390fd989960a4a": "Échec de l’exportation. Vérifiez la vidéo et la plage sélectionnée.",
   "e08a045c583268a4": "Exportation…",
   "e9834d40ba3eca62": "Exporter en MP4",
-  "10f389a44d3c65f2": "Impossible de mettre à jour le module",
-  "16e993ce6db5bdc0": "Module indisponible"
+  "16e993ce6db5bdc0": "Module indisponible",
+  "ddc4adcd894a7bb2": "Exécutez uniquement du code de confiance. Ce module et ses dépendances peuvent accéder à l’application et à vos environnements connectés.",
+  "530ebd5bcb9c92e2": "Vérifier le code source",
+  "158b1c4ed919ebd1": "Approuver et exécuter"
 }

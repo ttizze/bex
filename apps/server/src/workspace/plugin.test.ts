@@ -1,53 +1,35 @@
-import { ProjectId } from "@t3tools/contracts";
-import { expect, it } from "vite-plus/test";
-import { evaluateWorkspacePlugin } from "./plugin.ts";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { assert, it } from "@effect/vitest";
+import * as Effect from "effect/Effect";
+import { compileWorkspacePlugin } from "./plugin.ts";
 
-const input = {
-  id: "counter",
-  projectId: ProjectId.make("project"),
-  platform: "mobile",
-  revision: 1,
-} as const;
-
-it("isolates each program and allows a custom component to commit a field value", async () => {
-  const source = `function Count({n}: {n:number}) { return <title>Take {n}</title>; }
-    export default function App({state,setState}) {
-      if ([typeof fetch, typeof process, typeof require, typeof document].some(t=>t!=="undefined")) throw Error("Host global");
-      return <stack><Count n={state.take ?? 0}/><field label="Take" value={state.take} onSubmit={s=>setState({take:Number(s)})}/></stack>;
-    }`;
-  const event = await evaluateWorkspacePlugin(source, "{}", { ...input, action: 0, value: "9" });
-  expect(event).toEqual({
-    root: {
-      tag: "stack",
-      children: [
-        { tag: "title", label: "Take 9" },
-        { tag: "field", action: 0, label: "Take", value: "9" },
-      ],
-    },
-    data: '{"take":9}',
-  });
-  expect((await evaluateWorkspacePlugin(source, "{}", input)).data).toBe("{}");
-});
-
-it("rejects invalid or dangerous output and recovers after a runaway program", async () => {
-  for (const body of [
-    "while (true) {}",
-    'return <browser url="javascript:alert(1)">Go</browser>',
-    'return <file path="../outside">Open</file>',
-    'return <video path="~/private.mp4"/>',
-    'return <video path="movie.m3u8"/>',
-    "return <stack>{Array(256).fill(<text>X</text>)}</stack>",
-    'return require("fs")',
-    'return <stack style={{backgroundColor:"url(https://example.com)"}}/>',
-    'return <text style={{position:"absolute"}}>Outside</text>',
-    "return <unknown/>",
-    "setState({wrong:true}); return <text>x</text>",
-  ]) {
-    await expect(
-      evaluateWorkspacePlugin("export default function App({setState}){" + body + "}", "{}", input),
-    ).rejects.toThrow();
-  }
-  await expect(
-    evaluateWorkspacePlugin("export default () => <text>Ready</text>", "{}", input),
-  ).resolves.toEqual({ root: { tag: "text", label: "Ready" }, data: "{}" });
+it.layer(NodeServices.layer)("workspace plugin builds", (it) => {
+  it.effect("transforms TSX without evaluating top-level code or supplying a second React", () =>
+    Effect.gen(function* () {
+      const source =
+        'import {useState} from "react";throw Error("not on the host");export default function App(){const [count]=useState<number>(3);return <button>{count}</button>}';
+      const result = yield* compileWorkspacePlugin({ source, platform: "desktop" });
+      if (!("code" in result) || !result.code) throw Error("Expected compiled TSX");
+      assert.include(result.code, 'require("react")');
+      assert.include(result.code, 'require("react/jsx-runtime")');
+      assert.include(result.code, "not on the host");
+    }),
+  );
+  it.effect("rejects undeclared or host imports and non-registry package sources", () =>
+    Effect.gen(function* () {
+      for (const source of [
+        'import x from "../package.json";export default x',
+        'import x from "node:fs";export default x',
+        'import x from "unlisted";export default x',
+        'import x from "https://example.com/app.js";export default x',
+        "// @npm lib@file:../local\nexport default ()=>null",
+        "// @npm lib@latest\nexport default ()=>null",
+        "// @npm react@19.3.0\nexport default ()=>null",
+        "export default function App(){return <View>",
+      ]) {
+        const result = yield* compileWorkspacePlugin({ source, platform: "mobile" });
+        assert.isTrue("error" in result, source);
+      }
+    }),
+  );
 });

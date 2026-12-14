@@ -114,90 +114,15 @@ export const WorkspacePluginChange = Schema.Union([
 ]);
 export type WorkspacePluginChange = typeof WorkspacePluginChange.Type;
 
-export const WorkspaceViewInput = Schema.Struct({
+export const WorkspaceBundleInput = Schema.Struct({
   projectId: ProjectId,
   id: PluginId,
   platform: Schema.Literals(["desktop", "mobile"]),
-  revision: NonNegativeInt,
+  source: Program.fields.source,
 });
-export type WorkspaceViewInput = typeof WorkspaceViewInput.Type;
-export const WorkspaceEvent = Schema.Struct({
-  ...WorkspaceViewInput.fields,
-  action: NonNegativeInt,
-  value: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(4096))),
-});
-export type WorkspaceEvent = typeof WorkspaceEvent.Type;
-
-const Inline = Schema.String.check(Schema.isMaxLength(4096));
-const Color = Schema.String.check(Schema.isPattern(/^#[\da-f]{6}$/i));
-const Spacing = Schema.optionalKey(NonNegativeInt.check(Schema.isLessThanOrEqualTo(64)));
-const LayoutStyle = Schema.Struct({
-  gap: Spacing,
-  padding: Spacing,
-  borderRadius: Spacing,
-  backgroundColor: Schema.optionalKey(Color),
-  alignItems: Schema.optionalKey(Schema.Literals(["flex-start", "center", "flex-end", "stretch"])),
-  justifyContent: Schema.optionalKey(
-    Schema.Literals(["flex-start", "center", "flex-end", "space-between"]),
-  ),
-});
-const TextStyle = Schema.Struct({
-  color: Schema.optionalKey(Color),
-  fontSize: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 10, maximum: 48 }))),
-  textAlign: Schema.optionalKey(Schema.Literals(["left", "center", "right"])),
-});
-const Leaf = Schema.Union([
-  Schema.Struct({
-    tag: Schema.Literals(["title", "text", "caption"]),
-    label: Inline,
-    style: Schema.optionalKey(TextStyle),
-  }),
-  Schema.Struct({
-    tag: Schema.Literal("button"),
-    label: Label,
-    action: NonNegativeInt,
-    primary: Schema.Boolean,
-    disabled: Schema.Boolean,
-  }),
-  Schema.Struct({
-    tag: Schema.Literal("field"),
-    label: Label,
-    action: NonNegativeInt,
-    value: Inline,
-  }),
-  Schema.Struct({ tag: Schema.Literal("file"), path: RelativeFile, label: Label }),
-  Schema.Struct({ tag: Schema.Literal("browser"), url: BrowserUrl, label: Label }),
-  Schema.Struct({
-    tag: Schema.Literal("video"),
-    path: VideoPath,
-    start: Time,
-    end: Time,
-  }),
-  Schema.Struct({
-    tag: Schema.Literal("copy"),
-    label: Label,
-    value: Schema.String.check(Schema.isMaxLength(16_384)),
-  }),
-]);
-export type WorkspaceNode =
-  | typeof Leaf.Type
-  | {
-      readonly tag: "stack" | "row" | "card";
-      readonly style?: typeof LayoutStyle.Type;
-      readonly children: readonly WorkspaceNode[];
-    };
-export const WorkspaceNode: Schema.Codec<WorkspaceNode> = Schema.Union([
-  Leaf,
-  Schema.Struct({
-    tag: Schema.Literals(["stack", "row", "card"]),
-    style: Schema.optionalKey(LayoutStyle),
-    children: Schema.Array(Schema.suspend((): Schema.Codec<WorkspaceNode> => WorkspaceNode)).check(
-      Schema.isMaxLength(256),
-    ),
-  }),
-]);
-export const WorkspaceView = Schema.Union([
-  Schema.Struct({ root: WorkspaceNode }),
+export type WorkspaceBundleInput = typeof WorkspaceBundleInput.Type;
+export const WorkspaceBundle = Schema.Union([
+  Schema.Struct({ code: Schema.String.check(Schema.isMaxLength(4_194_304)) }),
   Schema.Struct({ error: Schema.String }),
 ]);
-export type WorkspaceView = typeof WorkspaceView.Type;
+export type WorkspaceBundle = typeof WorkspaceBundle.Type;

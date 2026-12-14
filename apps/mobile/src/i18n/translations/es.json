@@ -14222,6 +14222,8 @@
   "7f390fd989960a4a": "No se pudo exportar. Comprueba el vídeo y el intervalo seleccionado.",
   "e08a045c583268a4": "Exportando…",
   "e9834d40ba3eca62": "Exportar MP4",
-  "10f389a44d3c65f2": "No se pudo actualizar el complemento",
-  "16e993ce6db5bdc0": "Complemento no disponible"
+  "16e993ce6db5bdc0": "Complemento no disponible",
+  "ddc4adcd894a7bb2": "Ejecuta solo código de confianza. Este complemento y sus paquetes pueden acceder a la aplicación y a tus entornos conectados.",
+  "530ebd5bcb9c92e2": "Revisar código fuente",
+  "158b1c4ed919ebd1": "Confiar y ejecutar"
 }

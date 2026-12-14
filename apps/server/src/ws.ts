@@ -244,7 +244,7 @@ import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretReso
 import * as ManagedProviders from "./policy/managedProviders.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { exportClip } from "./workspace/exportClip.ts";
-import { workspacePluginRequest } from "./workspace/plugin.ts";
+import { bundleWorkspacePlugin } from "./workspace/plugin.ts";
 import { invalidateSettingsSecrets } from "./sourceControl/sourceControlHostSecrets.ts";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
@@ -2196,6 +2196,8 @@ export const layerWsRpc = (
       const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
       const storageCleanup = yield* StorageCleanup.StorageCleanup;
       const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
+      const pluginContext =
+        yield* Effect.context<Effect.Services<ReturnType<typeof bundleWorkspacePlugin>>>();
       const clipContext = yield* Effect.context<Effect.Services<ReturnType<typeof exportClip>>>();
       const resolveThreadRoot = Effect.fnUntraced(function* (threadId: ThreadId) {
         const { thread } = yield* threadManagement.getThreadRecords(threadId, []);
@@ -3773,9 +3775,8 @@ export const layerWsRpc = (
           if (!root) return { error: "source" } as const;
           return yield* exportClip(root, input).pipe(Effect.provide(clipContext));
         }),
-        [WS_METHODS.workspacePluginView]: ({ projectId, id, platform, revision }) =>
-          workspacePluginRequest(serverSettings, { projectId, id, platform, revision }),
-        [WS_METHODS.workspacePluginEvent]: (input) => workspacePluginRequest(serverSettings, input),
+        [WS_METHODS.workspaceBundle]: (input) =>
+          bundleWorkspacePlugin(serverSettings, input).pipe(Effect.provide(pluginContext)),
         [WS_METHODS.serverGetSettings]: (_input) =>
           Effect.map(serverSettings.getSettings, (settings) =>
             ServerSettings.redactServerSettingsForClient(settings, settingsClient),

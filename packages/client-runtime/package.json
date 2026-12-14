@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./workspace-plugins": "./src/workspacePlugins.ts",
+    "./workspace-plugin-react": "./src/workspacePluginReact.ts",
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./read-aloud": "./src/readAloud.ts",
@@ -825,12 +826,14 @@
     "emojibase-data": "18.0.0",
     "gt-i18n": "2.0.0-samsara.15",
     "jszip": "3.10.1",
+    "react": "catalog:",
     "three": "0.180.0",
     "unbash": "^5.0.0"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@types/mdast": "^4.0.4",
+    "@types/react": "catalog:",
     "@types/three": "0.180.0",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",

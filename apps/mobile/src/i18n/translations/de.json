@@ -14259,6 +14259,8 @@
   "7f390fd989960a4a": "Export fehlgeschlagen. Prüfe Video und Zeitbereich.",
   "e08a045c583268a4": "Export läuft…",
   "e9834d40ba3eca62": "MP4 exportieren",
-  "10f389a44d3c65f2": "Plugin konnte nicht aktualisiert werden",
-  "16e993ce6db5bdc0": "Plugin nicht verfügbar"
+  "16e993ce6db5bdc0": "Plugin nicht verfügbar",
+  "ddc4adcd894a7bb2": "Führe nur vertrauenswürdigen Code aus. Dieses Plugin und seine Pakete können auf diese App und deine verbundenen Umgebungen zugreifen.",
+  "530ebd5bcb9c92e2": "Quellcode prüfen",
+  "158b1c4ed919ebd1": "Code vertrauen und ausführen"
 }

@@ -74,11 +74,19 @@ it("round trips the editable TSX source and requires a valid placement and ID", 
   const change = paste(studioExample);
   if (!change || !("install" in change)) throw Error("Missing clip studio");
   expect(change.install.program?.placement).toBe("panel");
+  expect(
+    clientRpcRequiredScopes(WS_METHODS.workspaceBundle, {
+      projectId: project,
+      id: change.install.id,
+      source: studioExample,
+      platform: "mobile",
+    }),
+  ).toEqual([AuthSettingsWriteScope]);
   expect(workspacePluginSource({ ...change.install, enabled: true, data: "{}", revision: 1 })).toBe(
     studioExample,
   );
-  expect(paste("// @t3 other plugin Test\nexport default ()=> <stack/>")).toBeNull();
-  expect(paste("// @t3 sidebar ../outside Test\nexport default ()=> <stack/>")).toBeNull();
+  expect(paste("// @t3 other plugin Test\nexport default ()=> <View/>")).toBeNull();
+  expect(paste("// @t3 sidebar ../outside Test\nexport default ()=> <View/>")).toBeNull();
   expect(paste(studioExample + "x".repeat(65536))).toBeNull();
 });
 

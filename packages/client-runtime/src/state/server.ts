@@ -1982,18 +1982,13 @@ export function createServerEnvironmentAtoms<R, E>(
 
   return {
     configValueAtom,
-    workspacePluginView: createEnvironmentRpcQueryAtomFamily(runtime, {
-      label: "workspace:plugin-view",
-      tag: WS_METHODS.workspacePluginView,
-      idleTtlMs: 0,
+    workspaceBundle: createEnvironmentRpcCommand(runtime, {
+      label: "workspace:bundle",
+      tag: WS_METHODS.workspaceBundle,
     }),
     workspaceExportClip: createEnvironmentRpcCommand(runtime, {
       label: "workspace:export-clip",
       tag: WS_METHODS.workspaceExportClip,
-    }),
-    workspacePluginEvent: createEnvironmentRpcCommand(runtime, {
-      label: "workspace:plugin-event",
-      tag: WS_METHODS.workspacePluginEvent,
     }),
     runStorageCleanup: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:run-storage-cleanup",

@@ -1,44 +1,26 @@
-type WorkspaceProps<State extends object> = {
-  readonly platform: "mobile" | "desktop";
-  readonly state: Readonly<Partial<State>>;
-  readonly setState: (patch: Partial<State>) => void;
-};
+declare module "@t3/plugin" {
+  import type { ComponentType } from "react";
 
-declare namespace JSX {
-  interface Element {
-    readonly tag: string;
-  }
-  interface ElementChildrenAttribute {
-    children: unknown;
-  }
-  type Child = Element | boolean | null | undefined | readonly Child[];
-  type Group = {
-    children?: Child;
-    style?: {
-      gap?: number;
-      padding?: number;
-      borderRadius?: number;
-      backgroundColor?: string;
-      alignItems?: "flex-start" | "center" | "flex-end" | "stretch";
-      justifyContent?: "flex-start" | "center" | "flex-end" | "space-between";
-    };
+  export type WorkspaceProps<State extends object> = {
+    readonly platform: "mobile" | "desktop";
+    readonly threadId: string;
+    readonly projectId: string;
+    readonly state: Readonly<Partial<State>>;
+    readonly setState: (patch: Partial<State>) => Promise<void>;
   };
-  type Text = Label & {
-    style?: { color?: string; fontSize?: number; textAlign?: "left" | "center" | "right" };
-  };
-  type Label = { label?: string; children?: string | number | (string | number)[] };
-  interface IntrinsicElements {
-    stack: Group;
-    row: Group;
-    card: Group;
-    title: Text;
-    text: Text;
-    caption: Text;
-    field: { label: string; value: string | number; onSubmit: (value: string) => void };
-    button: Label & { onPress: () => void; disabled?: boolean; primary?: boolean };
-    copy: Label & { value: string };
-    file: Label & { path: string };
-    browser: Label & { url: string };
-    video: { path: string; start?: number; end?: number };
-  }
+  export const File: ComponentType<{ path: string; label?: string }>;
+  export const Browser: ComponentType<{ url: string; label?: string }>;
+  export const Field: ComponentType<{
+    label: string;
+    value: string | number;
+    onSubmit: (value: string) => void;
+  }>;
+  export const Button: ComponentType<{
+    label: string;
+    onPress: () => void;
+    primary?: boolean;
+    disabled?: boolean;
+  }>;
+  export const Copy: ComponentType<{ label: string; value: string }>;
+  export const Video: ComponentType<{ path: string; start: number; end: number }>;
 }

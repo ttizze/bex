@@ -1,10 +1,20 @@
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { useNavigation } from "@react-navigation/native";
 import {
-  studioExample,
-  workspaceInstallation,
-  workspaceViewInput,
-} from "@t3tools/client-runtime/workspace-plugins";
+  WorkspacePlugin,
+  loadPlugin,
+  usePluginHost,
+  validPluginItem,
+  validPluginClip,
+  type PluginVideo,
+  type PluginField,
+  type PluginButton,
+  type PluginLink,
+  type PluginBrowser,
+  type PluginCopy,
+  type PluginFactory,
+} from "@t3tools/client-runtime/workspace-plugin-react";
+import Native from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { studioExample, workspaceInstallation } from "@t3tools/client-runtime/workspace-plugins";
 import {
   AuthFilesystemReadScope,
   AuthFilesystemWriteScope,
@@ -14,11 +24,10 @@ import {
   type InstalledWorkspacePlugin,
   type ProjectId,
   type ScopedThreadRef,
-  type WorkspaceNode,
 } from "@t3tools/contracts";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useGT } from "gt-react-native";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { AppText, AppTextInput } from "../../components/ui/AppText";
@@ -136,7 +145,7 @@ function Preview({
   node,
 }: {
   readonly threadRef: ScopedThreadRef;
-  readonly node: Extract<WorkspaceNode, { tag: "video" }>;
+  readonly node: PluginVideo;
 }) {
   const gt = useGT();
   const { environmentId, threadId } = threadRef;
@@ -180,6 +189,90 @@ function Preview({
   );
 }
 
+function Video(node: PluginVideo) {
+  const { threadRef } = usePluginHost();
+  const canRead = useEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope);
+  if (!canRead || !validPluginClip({ ...node, threadId: threadRef.threadId })) return null;
+  return (
+    <Preview
+      key={JSON.stringify([node.path, node.start, node.end])}
+      threadRef={threadRef}
+      node={node}
+    />
+  );
+}
+
+function File({ path, label }: PluginLink) {
+  const { threadRef, onOpen } = usePluginHost();
+  const canRead = useEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope);
+  const navigation = useNavigation();
+  return (
+    <Button
+      icon="doc"
+      label={label ?? path}
+      disabled={!canRead || !validPluginItem({ type: "file", path })}
+      onPress={() => {
+        if (!readEnvironmentScope(threadRef.environmentId, AuthFilesystemReadScope)) return;
+        onOpen?.();
+        navigation.navigate("ThreadFile", { ...threadRef, path: fileRoutePathSegments(path) });
+      }}
+    />
+  );
+}
+function Browser({ url, label }: PluginBrowser) {
+  const { threadRef, onOpen } = usePluginHost();
+  const preview = useOpenLocalPreview();
+  const canBrowse = useEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope);
+  return (
+    <Button
+      icon="globe"
+      label={label ?? url}
+      disabled={!canBrowse || !validPluginItem({ type: "browser", url })}
+      onPress={() => {
+        if (!readEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope)) return;
+        onOpen?.();
+        preview(threadRef, url);
+      }}
+    />
+  );
+}
+function Field({ label, value, onSubmit }: PluginField) {
+  return (
+    <View className="gap-1">
+      <AppText>{label}</AppText>
+      <AppTextInput
+        key={value}
+        defaultValue={String(value)}
+        accessibilityLabel={label}
+        autoCorrect={false}
+        autoCapitalize="none"
+        returnKeyType="done"
+        onSubmitEditing={(e) => onSubmit(e.nativeEvent.text)}
+      />
+    </View>
+  );
+}
+function Action({ label, onPress, primary, disabled }: PluginButton) {
+  return (
+    <Button
+      label={label}
+      tone={primary ? "primary" : "secondary"}
+      disabled={!!disabled}
+      onPress={onPress}
+      size="compact"
+    />
+  );
+}
+function Copy({ label, value }: PluginCopy) {
+  return <Button label={label} size="compact" onPress={() => copyTextWithHaptic(value)} />;
+}
+function load(code: string) {
+  const factory = new Function("require", "module", "exports", code) as PluginFactory;
+  return loadPlugin(factory, {
+    "react-native": Native,
+    "@t3/plugin": { Button: Action, Field, File, Browser, Copy, Video },
+  });
+}
 export function PluginSheet({
   threadRef,
   projectId,
@@ -192,160 +285,47 @@ export function PluginSheet({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
-  const { environmentId } = threadRef;
-  const input = workspaceViewInput(projectId, plugin, "mobile");
-  const query = serverEnvironment.workspacePluginView({ environmentId, input });
-  const view = useAtomValue(query);
-  const retry = useAtomRefresh(query);
-  const event = useAtomCommand(serverEnvironment.workspacePluginEvent, { reportFailure: false });
-  const navigation = useNavigation();
-  const preview = useOpenLocalPreview();
-  const canAct = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
-  const canRead = useEnvironmentScope(environmentId, AuthFilesystemReadScope);
-  const canBrowse = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
-  const [busy, setBusy] = useState(false);
-  const dispatch = async (action: number, value?: string) => {
-    if (busy || !canAct) return;
-    setBusy(true);
-    const result = await event({
-      environmentId,
-      input: { ...input, action, ...(value === undefined ? {} : { value }) },
-    });
-    setBusy(false);
-    if (result._tag === "Failure") Dialog.alert(gt`Unable to update plugin`);
-    else if ("error" in result.value) Dialog.alert(plugin.name, result.value.error);
-  };
-  const renderNode = (node: WorkspaceNode, key: string): ReactNode => {
-    switch (node.tag) {
-      case "row":
-      case "card":
-      case "stack":
-        return (
-          <View
-            key={key}
-            style={node.style}
-            className={
-              node.tag === "row"
-                ? "flex-row flex-wrap items-center gap-2"
-                : node.tag === "card"
-                  ? "grow gap-2 rounded-xl bg-secondary p-3"
-                  : "gap-3"
-            }
-          >
-            {node.children.map((child, index) => renderNode(child, key + "." + index))}
-          </View>
-        );
-      case "title":
-      case "text":
-      case "caption":
-        return (
-          <AppText
-            key={key}
-            style={node.style}
-            className={
-              node.tag === "title"
-                ? "text-xl font-t3-bold"
-                : node.tag === "caption"
-                  ? "text-sm text-foreground-muted"
-                  : "text-base"
-            }
-          >
-            {node.label}
-          </AppText>
-        );
-      case "field":
-        return (
-          <View key={key} className="gap-1">
-            <AppText>{node.label}</AppText>
-            <AppTextInput
-              key={node.value}
-              defaultValue={node.value}
-              accessibilityLabel={node.label}
-              maxLength={4096}
-              autoCorrect={false}
-              autoCapitalize="none"
-              editable={canAct && !busy}
-              returnKeyType="done"
-              onSubmitEditing={(e) => void dispatch(node.action, e.nativeEvent.text)}
-            />
-          </View>
-        );
-      case "button":
-        return (
-          <Button
-            key={key}
-            label={node.label}
-            tone={node.primary ? "primary" : "secondary"}
-            size="compact"
-            disabled={busy || !canAct || node.disabled}
-            onPress={() => void dispatch(node.action)}
-          />
-        );
-      case "file":
-        return (
-          <Button
-            key={key}
-            icon="doc"
-            label={node.label}
-            disabled={!canRead}
-            onPress={() => {
-              if (!readEnvironmentScope(environmentId, AuthFilesystemReadScope)) return;
-              onClose();
-              navigation.navigate("ThreadFile", {
-                ...threadRef,
-                path: fileRoutePathSegments(node.path),
-              });
-            }}
-          />
-        );
-      case "browser":
-        return (
-          <Button
-            key={key}
-            icon="globe"
-            label={node.label}
-            disabled={!canBrowse}
-            onPress={() => {
-              if (!readEnvironmentScope(environmentId, AuthPreviewOperateScope)) return;
-              onClose();
-              preview(threadRef, node.url);
-            }}
-          />
-        );
-      case "copy":
-        return (
-          <Button
-            key={key}
-            label={node.label}
-            size="compact"
-            onPress={() => copyTextWithHaptic(node.value)}
-          />
-        );
-      case "video":
-        return canRead ? <Preview key={key} threadRef={threadRef} node={node} /> : null;
-    }
-  };
-  const display =
-    view._tag === "Initial"
-      ? null
-      : view._tag === "Failure"
-        ? { error: gt`Plugin unavailable` }
-        : view.value;
+  const compile = useAtomCommand(serverEnvironment.workspaceBundle, { reportFailure: false });
+  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const allowed = useEnvironmentScope(threadRef.environmentId, AuthSettingsWriteScope);
+  const [showSource, setShowSource] = useState(false);
   return (
     <Sheet expanded title={plugin.name} onClose={onClose}>
       <SheetScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 18, gap: 12 }}
       >
-        {display === null ? (
-          <AppText>{gt`Loading…`}</AppText>
-        ) : "error" in display ? (
-          <>
-            <AppText>{display.error}</AppText>
-            <Button label={gt`Retry`} onPress={retry} />
-          </>
+        {allowed ? (
+          <WorkspacePlugin
+            threadRef={threadRef}
+            projectId={projectId}
+            plugin={plugin}
+            onOpen={onClose}
+            compile={compile}
+            save={save}
+            platform="mobile"
+            load={load}
+            renderReview={({ source, busy, error, run }) => (
+              <>
+                <AppText>{gt`Only run code you trust. This plugin and its packages can access this app and your connected environments.`}</AppText>
+                <Button label={gt`Review source`} onPress={() => setShowSource(!showSource)} />
+                {showSource && (
+                  <AppText selectable className="text-xs">
+                    {source}
+                  </AppText>
+                )}
+                {error ? <AppText>{error}</AppText> : null}
+                <Button
+                  disabled={busy}
+                  tone="primary"
+                  label={busy ? gt`Loading…` : gt`Run trusted code`}
+                  onPress={run}
+                />
+              </>
+            )}
+          />
         ) : (
-          renderNode(display.root, "root")
+          <AppText>{gt`Plugin unavailable`}</AppText>
         )}
       </SheetScrollView>
     </Sheet>

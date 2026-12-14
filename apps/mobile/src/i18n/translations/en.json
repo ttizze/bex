@@ -13989,6 +13989,8 @@
   "7f390fd989960a4a": "Export failed. Check the video and selected range.",
   "e08a045c583268a4": "Exporting…",
   "e9834d40ba3eca62": "Export MP4",
-  "10f389a44d3c65f2": "Unable to update plugin",
-  "16e993ce6db5bdc0": "Plugin unavailable"
+  "16e993ce6db5bdc0": "Plugin unavailable",
+  "ddc4adcd894a7bb2": "Only run code you trust. This plugin and its packages can access this app and your connected environments.",
+  "530ebd5bcb9c92e2": "Review source",
+  "158b1c4ed919ebd1": "Run trusted code"
 }

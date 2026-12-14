@@ -5,12 +5,7 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
-import {
-  WorkspaceClip,
-  WorkspaceView,
-  WorkspaceEvent,
-  WorkspaceViewInput,
-} from "./workspacePlugins.ts";
+import { WorkspaceClip, WorkspaceBundle, WorkspaceBundleInput } from "./workspacePlugins.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -663,8 +658,7 @@ export const WS_METHODS = {
   peerLinksPairLink: "peerLinks.pairLink",
   serverGetSettings: "server.getSettings",
   workspaceExportClip: "workspace.exportClip",
-  workspacePluginView: "workspace.pluginView",
-  workspacePluginEvent: "workspace.pluginEvent",
+  workspaceBundle: "workspace.bundle",
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
   serverCheckSecretSource: "server.checkSecretSource",
@@ -1179,14 +1173,9 @@ const WsWorkspaceExportClipRpc = Rpc.make(WS_METHODS.workspaceExportClip, {
   error: EnvironmentAuthorizationError,
 });
 
-const WsWorkspacePluginViewRpc = Rpc.make(WS_METHODS.workspacePluginView, {
-  payload: WorkspaceViewInput,
-  success: WorkspaceView,
-  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
-});
-const WsWorkspacePluginEventRpc = Rpc.make(WS_METHODS.workspacePluginEvent, {
-  payload: WorkspaceEvent,
-  success: WorkspaceView,
+const WsWorkspaceBundleRpc = Rpc.make(WS_METHODS.workspaceBundle, {
+  payload: WorkspaceBundleInput,
+  success: WorkspaceBundle,
   error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
 });
 
@@ -2784,8 +2773,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetSettingsRpc,
   WsServerReclaimDatabaseSpaceRpc,
   WsWorkspaceExportClipRpc,
-  WsWorkspacePluginViewRpc,
-  WsWorkspacePluginEventRpc,
+  WsWorkspaceBundleRpc,
   WsServerUpdateSettingsRpc,
   WsPeerLinksListRpc,
   WsPeerLinksNamesRpc,

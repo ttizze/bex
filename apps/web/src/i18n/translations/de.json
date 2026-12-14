@@ -23552,10 +23552,11 @@
   "7f390fd989960a4a": "Export fehlgeschlagen. Prüfe Video und Zeitbereich.",
   "e08a045c583268a4": "Export läuft…",
   "e9834d40ba3eca62": "MP4 exportieren",
-  "10f389a44d3c65f2": "Plugin konnte nicht aktualisiert werden",
-  "16e993ce6db5bdc0": "Plugin nicht verfügbar",
   "7ebec178f9461ad5": "Plugin nicht verfügbar",
   "e321d312eb7386a8": "Anwenden",
   "aac73d0b8603cd1d": "Füge TSX oder ein JSON-Manifest ein. Dieselbe ID aktualisiert das bestehende Plugin. Code und Zustand werden auf gekoppelten Geräten geteilt.",
-  "a249b8254bd3679d": "Clip Studio ausprobieren"
+  "a249b8254bd3679d": "Clip Studio ausprobieren",
+  "37aed2c5be3c8dc8": "Führe nur vertrauenswürdigen Code aus. Dieses Plugin und seine Pakete können auf diese App und deine verbundenen Umgebungen zugreifen.",
+  "fc74c96220e41daa": "Quellcode prüfen",
+  "157466efa8bf170b": "Code vertrauen und ausführen"
 }

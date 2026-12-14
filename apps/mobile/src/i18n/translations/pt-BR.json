@@ -14206,6 +14206,8 @@
   "7f390fd989960a4a": "Falha ao exportar. Verifique o vídeo e o intervalo selecionado.",
   "e08a045c583268a4": "Exportando…",
   "e9834d40ba3eca62": "Exportar MP4",
-  "10f389a44d3c65f2": "Não foi possível atualizar o plugin",
-  "16e993ce6db5bdc0": "Plugin indisponível"
+  "16e993ce6db5bdc0": "Plugin indisponível",
+  "ddc4adcd894a7bb2": "Execute apenas código confiável. Este plugin e seus pacotes podem acessar o aplicativo e os ambientes conectados.",
+  "530ebd5bcb9c92e2": "Revisar código-fonte",
+  "158b1c4ed919ebd1": "Confiar e executar"
 }

@@ -119,47 +119,55 @@ export function workspaceInstallation(
   };
 }
 
-export function workspaceViewInput(
-  projectId: ProjectId,
-  plugin: InstalledWorkspacePlugin,
-  platform: "desktop" | "mobile",
-) {
-  return { projectId, id: plugin.id, platform, revision: plugin.revision ?? 0 };
-}
-
 export const studioExample = `// @t3 panel clip-studio Clip Studio
-type Cut = { path?: string; start?: number; end?: number };
-export default function Studio({ state, setState, platform }: {
-  state: Cut; setState: (change: Cut) => void; platform: string;
-}) {
+// @npm pretty-ms@9.2.0
+import { useState } from "react";
+import { View, Text, useColorScheme } from "react-native";
+import prettyMs from "pretty-ms";
+import { Button, Field, Video, Copy } from "@t3/plugin";
+import type { WorkspaceProps } from "@t3/plugin";
+
+type Cut = { path: string; start: number; end: number };
+type Edge = "start" | "end";
+
+export default function Studio({ state, setState, platform }: WorkspaceProps<Cut>) {
   const { path = "video.mp4", start = 0, end = 5 } = state;
-  function Marker({ edge, time }: { edge: "start" | "end"; time: number }) {
+  const [error, setError] = useState("");
+  const color = useColorScheme() === "dark" ? "#eee" : "#232323";
+  const row = { flexDirection: "row", gap: 8, flexWrap: "wrap" } as const;
+  function marker(edge: Edge, time: number) {
     const valid = (next: number) => next >= 0 && next <= 43200 && (edge === "start" ? next < end : next > start);
     const move = (next: number) => {
-      if (!valid(next)) throw Error("Enter seconds with IN before OUT");
-      setState({[edge]: next});
+      if (!valid(next)) return setError("Enter seconds with IN before OUT");
+      setError("");
+      void setState({ [edge]: next });
     };
     const before = Math.round(time * 10 - 1) / 10;
     const after = Math.round(time * 10 + 1) / 10;
-    return <card>
-      <field label={edge === "start" ? "IN (s)" : "OUT (s)"} value={time.toFixed(1)}
-        onSubmit={(s: string) => move(Math.round(Number(s) * 10) / 10)} />
-      <row>
-        <button disabled={!valid(before)} onPress={() => move(before)}>−0.1</button>
-        <button disabled={!valid(after)} onPress={() => move(after)}>+0.1</button>
-      </row>
-    </card>;
+    return <View key={edge} style={{ flexGrow: 1, gap: 8, padding: 12, borderRadius: 12, backgroundColor: "#80808015" }}>
+      <Field label={edge === "start" ? "IN (s)" : "OUT (s)"} value={time.toFixed(1)}
+        onSubmit={s => move(Math.round(Number(s) * 10) / 10)} />
+      <View style={row}>
+        <Button label="−0.1" disabled={!valid(before)} onPress={() => move(before)}/>
+        <Button label="+0.1" disabled={!valid(after)} onPress={() => move(after)}/>
+      </View>
+    </View>;
   }
-  const markers = [<Marker edge="start" time={start}/>, <Marker edge="end" time={end}/>];
-  const cut = JSON.stringify({ path, start, end });
-  return <stack>
-    <field label="Source video" value={path} onSubmit={(value: string) => setState({ path: value.trim() })}/>
-    <video path={path} start={start} end={end}/>
-    {platform === "mobile" ? <stack>{markers}</stack> : <row>{markers}</row>}
-    <text>Duration · {(end - start).toFixed(1)} s</text>
-    <row>
-      <button onPress={() => setState({ start: 0, end: 5 })}>Reset</button>
-      <copy value={cut}>Copy edit</copy>
-    </row>
-  </stack>;
+  return <View style={{ gap: 12 }}>
+    <Field label="Source video" value={path} onSubmit={value => setState({ path: value.trim() })}/>
+    <Video path={path} start={start} end={end}/>
+    <View style={platform === "mobile" ? {gap: 12} : row}>
+      {marker("start", start)}
+      {marker("end", end)}
+    </View>
+    {error ? <Text style={{ color: "#be5050" }}>{error}</Text> : null}
+    <View style={{...row,justifyContent:"space-between"}}>
+      <Text style={{color}}>Duration · {(end - start).toFixed(1)} s</Text>
+      <Text style={{color}}>{prettyMs(start * 1000)} → {prettyMs(end * 1000)}</Text>
+    </View>
+    <View style={row}>
+      <Button label="Reset" onPress={() => setState({start:0,end:5})}/>
+      <Copy label="Copy edit" value={JSON.stringify({path,start,end})}/>
+    </View>
+  </View>;
 }`;

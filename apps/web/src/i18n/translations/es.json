@@ -23481,10 +23481,11 @@
   "7f390fd989960a4a": "No se pudo exportar. Comprueba el vídeo y el intervalo seleccionado.",
   "e08a045c583268a4": "Exportando…",
   "e9834d40ba3eca62": "Exportar MP4",
-  "10f389a44d3c65f2": "No se pudo actualizar el complemento",
-  "16e993ce6db5bdc0": "Complemento no disponible",
   "7ebec178f9461ad5": "Complemento no disponible",
   "e321d312eb7386a8": "Aplicar",
   "aac73d0b8603cd1d": "Pega TSX o un manifiesto JSON. Usa el mismo ID para actualizar un complemento. El código y el estado se comparten entre los dispositivos vinculados.",
-  "a249b8254bd3679d": "Probar Clip Studio"
+  "a249b8254bd3679d": "Probar Clip Studio",
+  "37aed2c5be3c8dc8": "Ejecuta solo código de confianza. Este complemento y sus paquetes pueden acceder a la aplicación y a tus entornos conectados.",
+  "fc74c96220e41daa": "Revisar código fuente",
+  "157466efa8bf170b": "Confiar y ejecutar"
 }

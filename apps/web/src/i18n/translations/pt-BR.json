@@ -23490,10 +23490,11 @@
   "7f390fd989960a4a": "Falha ao exportar. Verifique o vídeo e o intervalo selecionado.",
   "e08a045c583268a4": "Exportando…",
   "e9834d40ba3eca62": "Exportar MP4",
-  "10f389a44d3c65f2": "Não foi possível atualizar o plugin",
-  "16e993ce6db5bdc0": "Plugin indisponível",
   "7ebec178f9461ad5": "Plugin indisponível",
   "e321d312eb7386a8": "Aplicar",
   "aac73d0b8603cd1d": "Cole TSX ou um manifesto JSON. Use o mesmo ID para atualizar um plugin. O código e o estado são compartilhados entre dispositivos pareados.",
-  "a249b8254bd3679d": "Experimentar o Clip Studio"
+  "a249b8254bd3679d": "Experimentar o Clip Studio",
+  "37aed2c5be3c8dc8": "Execute apenas código confiável. Este plugin e seus pacotes podem acessar o aplicativo e os ambientes conectados.",
+  "fc74c96220e41daa": "Revisar código-fonte",
+  "157466efa8bf170b": "Confiar e executar"
 }

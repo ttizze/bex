@@ -47,13 +47,38 @@ Choose `list` or `grid` for the sidebar. Mobile shows the entries in its Workspa
 
 ## Build your own workspace plugin
 
-Open **Workspace plugins** on desktop or **Install plugin** on mobile. Paste [this editable TSX example](./workspace-plugins/workspace.tsx) and choose **Install or update**. Open **Focus** on your phone or find the card in the desktop sidebar. Choose **Options** and change the preview port on one device. Press Return or **Apply**. Other clients connected to the same project pick up the change.
+Open **Workspace plugins** on desktop or **Install plugin** on mobile. Paste [Focus](./workspace-plugins/workspace.tsx), select **Install or update**, then find the card in the desktop sidebar or choose **Focus** from the globe menu on your phone. Choose **Review source** and **Run trusted code**.
 
-- The first line `// @t3 sidebar focus Focus` sets the placement, ID and display name. Change `sidebar` to `panel` to open a right-hand tab on desktop. Mobile opens a native sheet from the globe menu for either placement.
-- Edit the source in **Workspace plugins** or on mobile under **Manage plugins**. Updating the same ID keeps saved values and the enabled setting. Disable it to hide it, or remove it to delete its source and state for the project.
-- Export one default function. Use `platform` to vary layout and `setState` inside a button or field handler to merge an update into the project's shared state. Use pure, synchronous rendering. The host reruns the function for each interaction. Only saved JSON values persist. If another device edits first, review the updated controls before trying again.
-- You can write components and TypeScript functions in that file. [Editor types](./workspace-plugins/t3.d.ts) and a [TypeScript configuration](./workspace-plugins/tsconfig.json) are available alongside the example. Use six-digit hex colors and numeric sizes. The desktop and mobile apps render the supported elements with their own controls. There are no imports, React hooks, DOM, network or shell APIs in the plugin.
-- Only install code you trust. Anyone with access to host settings can see the source, state, paths and URLs. Keep credentials out of them. Plugin actions require permission to edit settings. Files and previews use your existing permissions.
+**Run only code from hosts and authors you trust.** Plugins and their dependencies run with the app’s privileges on this device. They can read app data and interact with connected environments. Running a plugin requires settings write access. Each client remembers your choice for the current app session and exact source. Review again after a source change or a reload. Source and saved state are visible in the host’s settings, so keep secrets out of them.
+
+Choose **Options** and change the preview port. Press Return or **Apply**. The port is saved for other devices on this project. The open or closed state of Options lives on this device. Use **Workspace plugins** or **Manage plugins** to edit, disable or remove a plugin.
+
+### Write a React plugin
+
+Paste a single TSX file. Its first line sets the placement, ID and display name. Use `sidebar` for an inline card or `panel` for a right-hand tab. Both open as native sheets on mobile. Updating the same ID keeps the enabled setting and saved data. Code changes take effect when you run the new version, without rebuilding the app.
+
+```tsx
+// @t3 panel timer Elapsed time
+// @npm pretty-ms@9.2.0
+import { useEffect, useState } from "react";
+import { Text } from "react-native";
+import prettyMs from "pretty-ms";
+
+export default function Timer() {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = setInterval(() => setElapsed(Date.now() - start), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <Text>{prettyMs(elapsed)}</Text>;
+}
+```
+
+- Use normal React components, hooks and local state. The default component receives `platform`, `projectId`, `threadId`, `state` and `setState`. Call `setState({ port: 3000 })` to merge JSON values into shared project state. Use local state for frequent updates such as pointer movement.
+- Import `react-native` for shared controls and styles. Desktop renders them with React Native for Web. You can use regular HTML, CSS and React DOM on desktop and native controls on mobile. A DOM-only package needs a separate mobile implementation.
+- Import `File`, `Browser`, `Video`, `Copy`, `Button` and `Field` from `@t3/plugin` to reuse T3 actions. See [editor types](./workspace-plugins/t3.d.ts) and the [example project](./workspace-plugins/tsconfig.json).
+- List npm packages with exact versions on `// @npm` lines below the header. The host needs npm on its PATH. It installs packages in a temporary folder with lifecycle scripts disabled. Dependencies are resolved at run time, so transitive versions can change. The project’s package files stay untouched. React and the renderers come from the app. Use libraries that work in the target JavaScript runtime. Node built-ins and new native modules are unavailable.
 
 ### Trim a video
 

@@ -36,7 +36,7 @@ import * as ServerConfig from "./config.ts";
 import * as SqlitePersistence from "./persistence/Sqlite.ts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { redactConfiguredUrl } from "@t3tools/shared/httpObservability";
-import { workspacePluginRequest } from "./workspace/plugin.ts";
+import { bundleWorkspacePlugin } from "./workspace/plugin.ts";
 import * as ServerSettingsModule from "./serverSettings.ts";
 import { SECRET_REDACTED } from "./settingsSecrets.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
@@ -168,61 +168,44 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         }),
       ).pipe(Effect.provide(layerServerSettings())),
   );
-  it.effect(
-    "runs a TSX action exactly once at its revision and shares state across device layouts",
-    () =>
-      Effect.gen(function* () {
-        const service = yield* ServerSettingsModule.ServerSettingsService;
-        const projectId = ProjectId.make("repo");
-        const id = "counter";
-        const install = {
-          apiVersion: 1,
-          id,
-          name: "Take",
-          sidebar: [],
-          program: {
-            placement: "panel",
-            source: `export default function Take({state,setState,platform}) {
-          const n: number = state.count ?? 0;
-          return <button onPress={()=>setState({count:n+1})}>{platform} {n}</button>;
-        }`,
-          },
-        } as const;
-        yield* service.updateSettings({ workspacePlugin: { projectId, install } });
-        const desktop = { projectId, id, platform: "desktop", revision: 1 } as const;
-        const action = { ...desktop, action: 0 };
-        const view = yield* workspacePluginRequest(service, desktop);
-        assert.deepEqual(view, {
-          root: { tag: "button", label: "desktop 0", action: 0, disabled: false, primary: false },
-        });
-        const event = yield* workspacePluginRequest(service, action);
-        assert.isTrue("root" in event);
-        assert.isTrue("error" in (yield* workspacePluginRequest(service, action)));
-        yield* service.updateSettings({
-          workspacePlugin: {
-            projectId,
-            install: {
-              ...install,
-              program: {
-                ...install.program,
-                source: install.program.source.replace("{platform}", "Updated {platform}"),
-              },
-            },
-          },
-        });
-        const phone = { ...desktop, platform: "mobile", revision: 3 } as const;
-        assert.deepEqual(yield* workspacePluginRequest(service, phone), {
-          root: {
-            tag: "button",
-            label: "Updated mobile 1",
-            action: 0,
-            disabled: false,
-            primary: false,
-          },
-        });
-        yield* service.updateSettings({ workspacePlugin: { projectId, id, enabled: false } });
-        assert.isTrue("error" in (yield* workspacePluginRequest(service, { ...phone, action: 0 })));
-      }).pipe(Effect.provide(layerServerSettings())),
+  it.effect("bundles only the reviewed source and rejects stale device writes after an edit", () =>
+    Effect.gen(function* () {
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      const projectId = ProjectId.make("repo");
+      const id = "counter";
+      const source =
+        'import {useState} from "react"; export default function App(){const [count]=useState(0);return <button>{count}</button>}';
+      const install = {
+        apiVersion: 1,
+        id,
+        name: "Counter",
+        sidebar: [],
+        program: { placement: "panel", source },
+      } as const;
+      yield* service.updateSettings({ workspacePlugin: { projectId, install } });
+      const input = { projectId, id, source, platform: "desktop" } as const;
+      const missing = { ...input, projectId: ProjectId.make("constructor") };
+      assert.isTrue("error" in (yield* bundleWorkspacePlugin(service, missing)));
+      assert.isTrue("code" in (yield* bundleWorkspacePlugin(service, input)));
+      const data = '{"take":9}';
+      yield* service.updateSettings({ workspacePlugin: { projectId, id, data, revision: 1 } });
+      const edited = source.replace("useState(0)", "useState(5)");
+      yield* service.updateSettings({
+        workspacePlugin: {
+          projectId,
+          install: { ...install, program: { ...install.program, source: edited } },
+        },
+      });
+      const stale = yield* service.updateSettings({
+        workspacePlugin: { projectId, id, data: '{"take":2}', revision: 1 },
+      });
+      assert.equal(stale.workspacePlugins[projectId]?.[0]?.data, data);
+      assert.isTrue("error" in (yield* bundleWorkspacePlugin(service, input)));
+      const mobile = { ...input, source: edited, platform: "mobile" } as const;
+      assert.isTrue("code" in (yield* bundleWorkspacePlugin(service, mobile)));
+      yield* service.updateSettings({ workspacePlugin: { projectId, id, enabled: false } });
+      assert.isTrue("error" in (yield* bundleWorkspacePlugin(service, mobile)));
+    }).pipe(Effect.provide(layerServerSettings())),
   );
   it.effect("persists and broadcasts model preferences to other connected clients", () =>
     Effect.scoped(

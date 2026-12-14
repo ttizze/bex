@@ -15325,6 +15325,8 @@
   "7f390fd989960a4a": "Eksport nie powiódł się. Sprawdź wideo i wybrany zakres.",
   "e08a045c583268a4": "Eksportowanie…",
   "e9834d40ba3eca62": "Eksportuj MP4",
-  "10f389a44d3c65f2": "Nie udało się zaktualizować wtyczki",
-  "16e993ce6db5bdc0": "Wtyczka niedostępna"
+  "16e993ce6db5bdc0": "Wtyczka niedostępna",
+  "ddc4adcd894a7bb2": "Uruchamiaj tylko zaufany kod. Wtyczka i jej pakiety mają dostęp do aplikacji i połączonych środowisk.",
+  "530ebd5bcb9c92e2": "Sprawdź kod źródłowy",
+  "158b1c4ed919ebd1": "Zaufaj i uruchom"
 }

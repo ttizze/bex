@@ -1,164 +1,179 @@
-import {
-  WorkspaceNode,
-  WorkspaceStateJson,
-  type WorkspaceEvent,
-  type WorkspaceView,
-  type WorkspaceViewInput,
-} from "@t3tools/contracts";
+import type { WorkspaceBundleInput, WorkspaceBundle } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
+import * as Path from "effect/Path";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type { ServerSettingsService } from "../serverSettings.ts";
+import { isWithinRoot } from "./KnownWorkspaces.ts";
 
-// Keep the compiler and embedded WASM off the host startup path.
-const loadRuntime = async () => {
-  const [engine, { transform }] = await Promise.all([
-    import("quickjs-emscripten-core").then(({ newQuickJSWASMModuleFromVariant }) =>
-      newQuickJSWASMModuleFromVariant(import("@jitl/quickjs-singlefile-cjs-release-sync")),
-    ),
-    import("sucrase"),
-  ]);
-  return { engine, transform };
-};
-let runtime: ReturnType<typeof loadRuntime> | undefined;
+// React and its renderer must come from the running app, including for transitive imports.
+const peers = new Set([
+  "react",
+  "react/jsx-runtime",
+  "react/jsx-dev-runtime",
+  "react-dom",
+  "react-dom/client",
+  "react-native",
+  "@t3/plugin",
+]);
+const spec =
+  /^((?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*)@(\d+\.\d+\.\d+(?:-[\da-zA-Z.-]+)?)$/;
 
-// No host objects, module loader or callbacks cross the VM boundary. Recreate the
-// handlers from the same settings revision for each event, then drop the entire VM.
-const bridge = `
-const exports = {};
-const handlers = [];
-function jsx(tag, props, ...children) {
-  props = props || {};
-  children = children.flat(Infinity).filter(v=>v != null && typeof v !== "boolean");
-  if (typeof tag === "function") return tag({...props,children});
-  if (["stack","row","card"].includes(tag)) return {tag,children,style:props.style};
-  const label = String(props.label ?? children.join("") ).trim();
-  if (tag === "button" || tag === "field") {
-    const handler = tag === "button" ? props.onPress : props.onSubmit;
-    if (typeof handler !== "function") throw new Error(tag + " requires an event handler");
-    const action = handlers.push(props.disabled ? null : handler) - 1;
-    return tag === "field" ? {tag,label,action,value:String(props.value ?? "")} :
-      {tag,label,action,primary:!!props.primary,disabled:!!props.disabled};
+function dependencies(source: string) {
+  const declarations = new Map<string, string>();
+  for (const line of source.split("\n")) {
+    if (!line.trim()) continue;
+    if (!line.trimStart().startsWith("//")) break;
+    const directive = /^\/\/\s*@npm\s+(.+)$/.exec(line.trim());
+    if (!directive) continue;
+    for (const entry of directive[1]!.split(/\s+/)) {
+      const match = spec.exec(entry);
+      if (!match || peers.has(match[1]!) || declarations.has(match[1]!) || declarations.size >= 32)
+        return null;
+      declarations.set(match[1]!, match[2]!);
+    }
   }
-  if (tag === "browser") return {tag,label:label || props.url,url:props.url};
-  if (tag === "file") return {tag,label:label || props.path,path:props.path};
-  if (tag === "video") return {tag,path:props.path,start:props.start ?? 0,end:props.end ?? 0};
-  if (tag === "copy") return {tag,label,value:props.value};
-  return {tag,label,style:props.style};
+  return declarations;
 }
-function render() {
-  handlers.length = 0;
-  let writing = false;
-  const setState = patch => {
-    if (!writing) throw new Error("setState must run inside an event");
-    state = {...state, ...patch};
-  };
-  const root = exports.default({state, setState, platform:input.platform});
-  if (input.action === undefined) return {root};
-  const fn = handlers[input.action];
-  if (!fn) throw new Error("This control is unavailable");
-  writing = true;
-  fn(input.value);
-  writing = false;
-  delete input.action;
-  return render();
-}
-`;
-const decodeResult = Schema.decodeUnknownSync(
-  Schema.Struct({
-    root: WorkspaceNode,
-    data: WorkspaceStateJson,
-  }),
+
+const encodeManifest = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+const install = Effect.fn("workspace.installDependencies")(function* (
+  root: string,
+  dependencies: Map<string, string>,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  yield* fs.writeFileString(
+    path.join(root, "package.json"),
+    yield* encodeManifest({
+      private: true,
+      dependencies: Object.fromEntries(dependencies),
+    }),
+  );
+  const command = ChildProcess.make(
+    "npm",
+    [
+      "install",
+      "--ignore-scripts",
+      "--legacy-peer-deps",
+      "--no-bin-links",
+      "--no-audit",
+      "--no-fund",
+      "--prefer-offline",
+      "--no-package-lock",
+      "--fetch-retries=1",
+      "--allow-directory=none",
+      "--allow-file=none",
+      "--allow-git=none",
+      "--allow-remote=none",
+    ],
+    {
+      cwd: root,
+      env: yield* HostProcess.Environment,
+      stdin: "ignore",
+      stdout: "ignore",
+      stderr: "ignore",
+    },
+  );
+  return yield* spawner.exitCode(command).pipe(Effect.timeout("90 seconds"));
+});
+
+export const compileWorkspacePlugin = Effect.fn("workspace.compile")(
+  function* ({ source, platform }: Pick<WorkspaceBundleInput, "source" | "platform">) {
+    const deps = dependencies(source);
+    if (!deps)
+      return {
+        error:
+          "Use one exact version per dependency, e.g. // @npm lodash-es@4.17.21. React is provided by T3.",
+      };
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-plugin-" });
+    const root = yield* fs.realPath(directory);
+    if (deps.size && (yield* install(root, deps)) !== 0)
+      return {
+        error: "npm install failed. Check the package names, versions and host connectivity.",
+      };
+    const native = platform === "mobile";
+    return yield* Effect.tryPromise({
+      try: async (): Promise<WorkspaceBundle> => {
+        const { build } = await import("esbuild-wasm");
+        const result = await build({
+          stdin: { contents: source, sourcefile: "plugin.tsx", loader: "tsx", resolveDir: root },
+          bundle: true,
+          write: false,
+          format: "cjs",
+          jsx: "automatic",
+          platform: "browser",
+          target: "es2019",
+          absWorkingDir: root,
+          logLevel: "silent",
+          minifySyntax: true,
+          minifyWhitespace: true,
+          legalComments: "none",
+          define: { "process.env.NODE_ENV": '"production"', __DEV__: "false" },
+          conditions: native ? ["react-native"] : ["browser"],
+          mainFields: native
+            ? ["react-native", "browser", "module", "main"]
+            : ["browser", "module", "main"],
+          tsconfigRaw: {},
+          plugins: [
+            {
+              name: "workspace",
+              setup(builder) {
+                builder.onResolve({ filter: /.*/ }, (args) => {
+                  if (peers.has(args.path)) return { path: args.path, external: true };
+                  if (
+                    args.importer === path.join(root, "plugin.tsx") &&
+                    !Array.from(deps.keys()).some(
+                      (name) => args.path === name || args.path.startsWith(name + "/"),
+                    )
+                  )
+                    return {
+                      errors: [
+                        {
+                          text: "Declare the package in a // @npm name@version line: " + args.path,
+                        },
+                      ],
+                    };
+                  return undefined;
+                });
+                builder.onLoad({ filter: /.*/, namespace: "file" }, (args) => {
+                  if (!isWithinRoot(path, args.path, path.join(root, "node_modules")))
+                    return { errors: [{ text: "Only installed plugin packages can be bundled" }] };
+                  return undefined;
+                });
+              },
+            },
+          ],
+        });
+        const code = result.outputFiles[0]?.text;
+        if (!code || code.length > 4194304 || result.outputFiles.length !== 1)
+          return { error: "Expected one JavaScript bundle under 4 MiB." };
+        return { code };
+      },
+      catch: (cause) =>
+        cause instanceof Error ? cause.message.slice(0, 800) : "Compilation failed",
+    }).pipe(Effect.catch((error) => Effect.succeed({ error })));
+  },
+  Effect.scoped,
+  Effect.orElseSucceed(() => ({ error: "Cannot prepare this plugin. Check npm on the host." })),
 );
 
-function checkTree(root: unknown) {
-  let count = 0;
-  function visit(node: unknown, depth: number) {
-    if (++count > 256 || depth > 16) throw new Error("Plugin layout is too large");
-    if (node && typeof node === "object" && "children" in node && Array.isArray(node.children)) {
-      for (const child of node.children) visit(child, depth + 1);
-    }
-  }
-  visit(root, 0);
-}
-
-export async function evaluateWorkspacePlugin(
-  source: string,
-  data: string,
-  input: WorkspaceEvent | WorkspaceViewInput,
+export const bundleWorkspacePlugin = Effect.fn("workspace.bundle")(function* (
+  service: Pick<ServerSettingsService["Service"], "getSettings">,
+  input: WorkspaceBundleInput,
 ) {
-  const { engine, transform } = await (runtime ??= loadRuntime());
-  const { code } = transform(source, {
-    transforms: ["typescript", "jsx", "imports"],
-    jsxPragma: "jsx",
-    jsxFragmentPragma: '"stack"',
-    production: true,
-  });
-  const vm = engine.newContext();
-  try {
-    vm.runtime.setMemoryLimit(8 * 1024 * 1024);
-    vm.runtime.setMaxStackSize(256 * 1024);
-    let ticks = 0;
-    vm.runtime.setInterruptHandler(() => ++ticks > 1000);
-    const result = vm.evalCode(
-      `(() => {
-      "use strict";
-      const input=${JSON.stringify(input)};
-      let state=JSON.parse(${JSON.stringify(data)});
-      ${bridge}
-      try {
-        (function(){
-          ${code}
-        })();
-        const {root}=render();
-        return JSON.stringify({root,data:JSON.stringify(state)});
-      } catch (err) {return JSON.stringify({error:String(err).slice(0,240)});}
-    })()`,
-      "workspace-plugin.js",
-      { type: "global" },
-    );
-    if (result.error) {
-      result.error.dispose();
-      throw new Error("Plugin exceeded its execution limit or failed to load");
-    }
-    const text = result.value.consume((value) =>
-      vm.typeof(value) === "string" ? vm.getString(value) : "",
-    );
-    if (!text || text.length > 131072) throw new Error("Invalid or oversized plugin output");
-    const parsed: unknown = JSON.parse(text);
-    if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid plugin result");
-    if ("error" in parsed && typeof parsed.error === "string")
-      throw new Error(parsed.error.slice(0, 240));
-    if ("root" in parsed) checkTree(parsed.root);
-    return decodeResult(parsed, { onExcessProperty: "error" });
-  } finally {
-    vm.dispose();
-  }
-}
-
-export const workspacePluginRequest = Effect.fn("workspace.plugin")(function* (
-  service: Pick<ServerSettingsService["Service"], "getSettings" | "updateSettings">,
-  input: WorkspaceViewInput | WorkspaceEvent,
-) {
-  const { projectId, id, revision } = input;
   const settings = yield* service.getSettings;
-  const plugin = settings.workspacePlugins[projectId]?.find((item) => item.id === id);
-  if (!plugin?.program || !plugin.enabled || (plugin.revision ?? 0) !== revision) {
-    return { error: "Plugin changed or is unavailable. Reopen it." } satisfies WorkspaceView;
-  }
-  const { source } = plugin.program;
-  const result = yield* Effect.tryPromise({
-    try: () => evaluateWorkspacePlugin(source, plugin.data ?? "{}", input),
-    catch: (error) =>
-      error instanceof Error ? error.message.slice(0, 320) : "Unable to render plugin",
-  }).pipe(Effect.match({ onFailure: (error) => ({ error }), onSuccess: (value) => value }));
-  if ("error" in result) return result;
-  if ("action" in input && result.data !== plugin.data) {
-    const saved = yield* service.updateSettings({
-      workspacePlugin: { projectId, id, revision, data: result.data },
-    });
-    const updated = saved.workspacePlugins[projectId]?.find((item) => item.id === id);
-    if (updated?.data !== result.data || updated.revision !== revision + 1)
-      return { error: "Workspace changed. Retry the action." };
-  }
-  return { root: result.root };
+  const projects = settings.workspacePlugins;
+  const plugin = Object.hasOwn(projects, input.projectId)
+    ? projects[input.projectId]?.find((item) => item.id === input.id)
+    : undefined;
+  if (!plugin?.enabled || plugin.program?.source !== input.source)
+    return { error: "Plugin changed or is unavailable. Review the new source." };
+  return yield* compileWorkspacePlugin(input);
 });
